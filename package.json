@@ -1,0 +1,33 @@
+{
+  "name": "dqsg-memory-simulator",
+  "private": true,
+  "type": "module",
+  "description": "DQSG 記憶體編成模擬器：把 src/ 打包成可上線的單一 index.html",
+  "scripts": {
+    "build": "node build.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "og-image": "node scripts/make-og-image.mjs",
+    "build:debug": "node build.mjs --no-minify",
+    "dev": "node build.mjs --no-minify --watch",
+    "lint": "eslint src tests scripts build.mjs",
+    "test": "node tests/run.mjs",
+    "test:quick": "eslint --quiet src tests scripts build.mjs && node build.mjs && node tests/run.mjs --area logic",
+    "test:logic": "node tests/run.mjs --area logic",
+    "test:area": "node tests/run.mjs --area",
+    "test:serial": "node tests/run.mjs --serial",
+    "test:resume": "node tests/run.mjs --skip-passed",
+    "test:status": "node tests/run.mjs --status",
+    "bench": "node tests/perf.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "globals": "^15.0.0",
+    "playwright": "^1.63.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "^4.3.3"
+  }
+}

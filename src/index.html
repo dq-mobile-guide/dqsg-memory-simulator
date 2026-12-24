@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    
+    <!-- === SEO 核心 Meta 標籤 === -->
+    <title>DQSG メモリ編成シミュレーター | 記憶體編成模擬器 (ドラクエスマグロ)</title>
+    <meta name="description" content="ドラゴンクエストスマッシュグロウ（ドラクエスマグロ / DQSG）のメモリ編成を自動計算するシミュレーターです。職業やコスト上限、必須の特殊効果に合わせて、おすすめのメモリ編成を検索できます。DQSG 記憶體最佳化編成模擬器。">
+    <meta name="keywords" content="DQSG, ドラクエスマグロ, スマグロ, メモリ, 編成, シミュレーター, ドラゴンクエストスマッシュグロウ, ドラクエ スマッシュグロウ, 最強, 攻略, 記憶體, 模擬器, 自動計算, Dragon Quest Smash/Grow">
+    <meta name="author" content="DQSG Tool">
+
+    <!-- === 圖示與 PWA（可加到主畫面、離線開啟）：圖示由 scripts/make-icons.mjs 產生，manifest 與 sw.js 由 build.mjs 輸出 === -->
+    <meta name="theme-color" content="#161d38">
+    <meta name="color-scheme" content="light dark">
+    <!-- 外觀：使用者在設定頁固定了淺色或深色時，第一個畫面就套用（只讀；寫入在 src/data/theme.js）。不要加 defer 或 type=module，否則會先閃一下 -->
+    <script>try{var t=localStorage.getItem('dqsg-memory-simulator:theme-v1');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+    <link rel="icon" href="app-icons/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="app-icons/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="app-icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <!-- 同一個網址以 JavaScript 切換語言，不是各語言獨立網址，所以不宣告 hreflang；只宣告正規網址 -->
+    <link rel="canonical" href="https://dq-mobile-guide.github.io/dqsg-memory-simulator/">
+
+    <!-- === Open Graph (Facebook, LINE 等社群分享) === -->
+    <meta property="og:title" content="DQSG メモリ編成シミュレーター | ドラクエスマグロ攻略">
+    <meta property="og:description" content="ドラクエスマグロ（DQSG）のおすすめメモリ編成を自動計算！職業やコスト上限、特殊効果の条件に合わせた最適な編成を検索できます。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DQSG メモリ編成シミュレーター">
+    <meta property="og:url" content="https://dq-mobile-guide.github.io/dqsg-memory-simulator/">
+    <meta property="og:image" content="https://dq-mobile-guide.github.io/dqsg-memory-simulator/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DQSG メモリ編成シミュレーターの画面。職業とコストに合わせた最適なメモリ編成が一覧で表示される">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="zh_TW">
+
+    <!-- === Twitter Cards (Twitter / X 分享) === -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DQSG メモリ編成シミュレーター | 記憶體編成模擬器">
+    <meta name="twitter:description" content="ドラクエスマグロ（DQSG）のメモリ編成を自動計算！コストや職業、特殊効果の条件に合わせておすすめの編成を検索できます。">
+    <meta name="twitter:image" content="https://dq-mobile-guide.github.io/dqsg-memory-simulator/og-image.jpg">
+    <meta name="twitter:image:alt" content="DQSG メモリ編成シミュレーターの画面">
+
+    <!-- === Google 結構化資料 (JSON-LD) === -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "DQSG メモリ編成シミュレーター / 記憶體編成模擬器",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web",
+      "url": "https://dq-mobile-guide.github.io/dqsg-memory-simulator/",
+      "inLanguage": ["ja", "zh-TW"],
+      "image": "https://dq-mobile-guide.github.io/dqsg-memory-simulator/og-image.jpg",
+      "description": "ドラゴンクエストスマッシュグロウ（ドラクエスマグロ / DQSG）のメモリ編成を自動計算するシミュレーターです。職業やコスト上限、必須の特殊効果に合わせて、おすすめのメモリ編成を検索できます。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "keywords": "DQSG, ドラクエスマグロ, メモリ編成, シミュレーター"
+    }
+    </script>
+
+    <!-- === Google AdSense === -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8745627670538547" crossorigin="anonymous"></script>
+
+    <!--@@STYLE@@-->
+</head>
+<body class="bg-slate-100">
+    <!-- 預載靜態內容：給無法解析 JS 的搜尋引擎爬蟲看，React 載入後會自動覆蓋 -->
+    <div id="root">
+        <div style="padding: 2rem; font-family: sans-serif; text-align: center; color: #64748b;">
+            <h1 style="font-size: 1.5rem; font-weight: bold; color: #1e293b;">DQSG メモリ編成シミュレーター | 記憶體編成模擬器</h1>
+            <p style="margin-top: 1rem;">ドラゴンクエストスマッシュグロウ（ドラクエスマグロ）のメモリ編成を自動計算するシミュレーターです。Loading application...</p>
+            <p>DQSG 記憶體最佳化編成模擬器載入中...</p>
+        </div>
+    </div>
+
+    <!--@@SCRIPT@@-->
+</body>
+</html>

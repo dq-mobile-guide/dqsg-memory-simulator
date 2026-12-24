@@ -1,0 +1,575 @@
+@import "tailwindcss";
+
+/* === 視覺改版預覽：色票與字型（以 CSS 變數覆蓋 Tailwind 預設，元件幾乎不用改） === */
+@theme {
+    /* ink：把 slate 往深海軍藍偏一點，亮度與原本接近（對比不變），整體不再是灰藍的「預設 SaaS 色」 */
+    --color-slate-50: #f5f7fb;  --color-slate-100: #eaeef6; --color-slate-200: #d8deec; --color-slate-300: #b9c2d9;
+    --color-slate-400: #8892ae; --color-slate-500: #626d8b; --color-slate-600: #485372; --color-slate-700: #353f5d;
+    --color-slate-800: #232c4a; --color-slate-900: #161d38; --color-slate-950: #0b1126;
+    /* gold：「最高／第一／收滿」專用的金色（取代原本到處都是的藍） */
+    --color-gold-50: #fff7dc; --color-gold-200: #fbe7a6; --color-gold-300: #f6cf5d; --color-gold-400: #f0b323; --color-gold-500: #d99a0b; --color-gold-700: #8a5a00;
+    /* atk：「攻」的數值色（琥珀系）。比 amber-700 深一階，放在白底與淺琥珀底上對比 ≥ 6.4（amber-700 在暖黃底只有 4.5～4.8）；深色版在 make-dark-theme.mjs 另外指定 */
+    --color-atk: oklch(47.3% 0.137 46.201);
+    --color-ink: #161d38; --color-paper: #ffffff;
+    /* 遊戲的格子顏色「黃」與提示條的強調色：不隨深色模式反轉（反轉後黃色會變成橘褐色、對比也不夠）；其他單色格子的 500 色階反轉前後相同，所以只有黃色需要固定 */
+    --color-slot-yellow: oklch(85.2% 0.199 91.936); --color-slot-yellow-edge: oklch(79.5% 0.184 86.047);
+    --color-toast-accent: oklch(87.9% 0.169 91.605); --color-toast-accent-hi: oklch(92.4% 0.12 95.746);
+    --font-sans: 'DQ Numerals', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+}
+/*! 數字專用字型 DQ Numerals ＝ Barlow Condensed（Medium 500、ExtraBold 800 兩個字重）只保留數字與 + - . % 等符號的子集（已修改，非原版）。
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face { font-family: 'DQ Numerals'; font-style: normal; font-weight: 400 600; font-display: swap; size-adjust: 108%; unicode-range: U+0030-0039,U+002B,U+002D,U+002E,U+002C,U+0025,U+002F,U+003A,U+0028,U+0029,U+00D7,U+2212; src: url(data:font/woff2;base64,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) format('woff2'); }
+@font-face { font-family: 'DQ Numerals'; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 108%; unicode-range: U+0030-0039,U+002B,U+002D,U+002E,U+002C,U+0025,U+002F,U+003A,U+0028,U+0029,U+00D7,U+2212; src: url(data:font/woff2;base64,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) format('woff2'); }
+
+/* v3 → v4 的預設值差異，維持原本的外觀與操作手感 */
+@layer base {
+    /* v4 的邊框預設色改成 currentColor；沿用 v3 的 gray-200 */
+    *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentColor); }
+    /* v4 的按鈕游標預設為箭頭；沿用 v3 的手指 */
+    button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+    /* v4 的 placeholder 預設為半透明文字色；沿用 v3 的 gray-400 */
+    input::placeholder, textarea::placeholder { color: var(--color-gray-400); }
+}
+
+/* === 安全區域 ===
+   index.html 的 viewport 設了 viewport-fit=cover：頁面會延伸到手機的圓角、瀏海與底部的「上滑條」底下，
+   固定在畫面邊緣的元素（底部分頁列、快捷鈕、提示訊息、從底部升起的面板）要自己讓開。
+   一律引用這幾個變數，不要直接寫 env()。
+   加到主畫面以獨立視窗開啟（standalone）時，底部至少留 14px：沒有回報安全區域的手機（例如部分 Android 的手勢列）
+   也不會讓分頁列貼著螢幕邊緣。 */
+:root {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --tab-h: 4rem;
+    --tab-total: calc(var(--tab-h) + var(--safe-b));
+}
+@media (display-mode: standalone) {
+    :root { --safe-b: max(env(safe-area-inset-bottom, 0px), 0.875rem); }
+}
+body { padding-left: var(--safe-l); padding-right: var(--safe-r); }
+
+/* 自訂滾動條樣式 */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: var(--color-slate-100); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--color-slate-300); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--color-slate-400); }
+
+/* === 職業面板的標籤條：橫向捲動，兩端「還有內容」時才淡出（取代捲軸；內容放得下就沒有淡出） ===
+   做法：用遮罩把兩端各切掉一段漸層，漸層寬度由捲動驅動的動畫跟著捲動位置變化（不用任何捲動監聽）。
+   瀏覽器不支援捲動驅動動畫時，整段不生效：保留細捲軸當作「可以橫滑」的提示。 */
+@property --jp-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --jp-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes jp-fade-reveal-start { to { --jp-fade-start: var(--jp-fade-size); } }
+@keyframes jp-fade-hide-end { from { --jp-fade-end: var(--jp-fade-size); } }
+.jp-fade-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+@supports (animation-timeline: scroll()) {
+    .jp-fade-x {
+        --jp-fade-size: 1.5rem;
+        scrollbar-width: none;
+        scroll-padding-inline: var(--jp-fade-size);
+        mask:
+            linear-gradient(black, black) no-clip subtract,
+            linear-gradient(to right, black, transparent) 0 0 / var(--jp-fade-start) 100% no-repeat no-clip,
+            linear-gradient(to right, transparent, black) 100% 0 / var(--jp-fade-end) 100% no-repeat no-clip;
+        animation: jp-fade-reveal-start linear both, jp-fade-hide-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--jp-fade-size), calc(100% - var(--jp-fade-size)) 100%;
+    }
+}
+
+/* === 職業面板的樹狀圖（SVG，見 src/ui/job-panel-tree.jsx）===
+   線與路徑節點用灰階；記憶體面板的圓幣依格子顏色（--f 填色、--e 邊線、--t 數字色）。
+   邊線用各色 700 的字面值（深色模式 -700 的色票會反轉、邊線會變淡）；黃／綠幣內的數字用墨色、其餘白字。
+   淡化幣（持有 0 隻）＝格子色 36% 混底色＋虛線，數字用 slate-700。 */
+.jpt-line { stroke: var(--color-slate-300); fill: none; stroke-linecap: round; }
+.jpt-node { fill: var(--color-white); stroke: var(--color-slate-400); stroke-linejoin: round; }
+.jpt-gem { fill: var(--color-slate-300); stroke: none; }
+.jpt-mark { fill: none; stroke: var(--color-slate-400); stroke-linejoin: round; stroke-linecap: round; }
+[data-jpt-color="黃色"] { --f: var(--color-slot-yellow); --e: var(--color-slot-yellow-edge); --t: #161d38; }
+[data-jpt-color="綠色"] { --f: var(--color-green-500); --e: oklch(52.7% .154 150.069); --t: #161d38; }
+[data-jpt-color="紅色"] { --f: var(--color-red-500); --e: oklch(50.5% .213 27.518); --t: #fff; }
+[data-jpt-color="藍色"] { --f: var(--color-blue-500); --e: oklch(48.8% .243 264.376); --t: #fff; }
+[data-jpt-color="紫色"] { --f: var(--color-purple-500); --e: oklch(49.6% .265 301.924); --t: #fff; }
+.jpt-coin-on { fill: var(--f); stroke: var(--e); }
+/* 放了記憶體的幣：格子色淡底板＋格子色實線邊（頭像與章是疊在上面的 HTML，見 job-panel-marks.jsx） */
+.jpt-coin-fill { fill: color-mix(in oklch, var(--f) 22%, var(--color-white)); stroke: var(--e); }
+.jpt-coin-off { fill: color-mix(in oklch, var(--f) 36%, var(--color-white)); stroke: color-mix(in oklch, var(--e) 88%, var(--color-white)); stroke-dasharray: 26 18; }
+.jpt-num { font-weight: 800; text-anchor: middle; fill: var(--t, var(--color-ink)); }
+.jpt-num-off { fill: var(--color-slate-700); }
+.jpt-den { font-weight: 700; opacity: .85; }
+.jpt-label { font-weight: 800; text-anchor: middle; fill: var(--color-slate-700); paint-order: stroke; stroke: var(--color-white); stroke-width: 16px; stroke-linejoin: round; }
+.jpt-label-sel { fill: var(--color-slate-900); }
+.jpt-sel-gap { fill: none; stroke: var(--color-white); }
+.jpt-sel { fill: none; stroke: var(--color-slate-900); }
+
+/* === 字型：數字（攻擊、評分、Cost、張數）一律用窄而粗的數字專用字型，中日文照系統字型；依語言選對字形 === */
+:lang(zh-TW) { font-family: 'DQ Numerals', ui-sans-serif, system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+:lang(ja) { font-family: 'DQ Numerals', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif; }
+h1, h2, h3 { text-wrap: balance; }
+
+
+/* === 減少動態：只拿掉位移／旋轉類的過場（顏色變化保留） === */
+@media (prefers-reduced-motion: reduce) {
+    .transition-transform, .transition-all { transition: none; }
+}
+
+/* === 深色模式 ===
+   預設跟隨系統（沒有 data-theme 時）；設定頁可以改成固定淺色或固定深色（data-theme="light"／"dark"，由 src/data/theme.js 與 index.html 開頭的小腳本寫在 <html> 上）。
+   color-scheme 讓瀏覽器原生元件（下拉選單、捲軸、勾選）跟著變；基礎值維持 light dark，JS 沒載入時也會跟隨系統。
+   色票內容由 scripts/make-dark-theme.mjs 產生（兩份必須一樣），不要手改標記之間的內容。 */
+:root { color-scheme: light dark; accent-color: var(--color-slate-800); }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        /* DARK-TOKENS:BEGIN */
+        --color-slate-50: #0f1529;
+        --color-slate-100: #151c36;
+        --color-slate-200: #212a47;
+        --color-slate-300: #323d62;
+        --color-slate-400: #6f7b9a;
+        --color-slate-500: #8d98b6;
+        --color-slate-600: #a9b3cd;
+        --color-slate-700: #c3cbe0;
+        --color-slate-800: #dde2ef;
+        --color-slate-900: #eef1f8;
+        --color-slate-950: #f8f9fc;
+        --color-blue-50: oklch(28.2% 0.091 267.935);
+        --color-blue-100: oklch(37.9% 0.146 265.522);
+        --color-blue-200: oklch(42.4% 0.199 265.638);
+        --color-blue-300: oklch(48.8% 0.243 264.376);
+        --color-blue-400: oklch(54.6% 0.245 262.881);
+        --color-blue-500: oklch(62.3% 0.214 259.815);
+        --color-blue-600: oklch(70.7% 0.165 254.624);
+        --color-blue-700: oklch(80.9% 0.105 251.813);
+        --color-blue-800: oklch(88.2% 0.059 254.128);
+        --color-blue-900: oklch(93.2% 0.032 255.585);
+        --color-blue-950: oklch(97% 0.014 254.604);
+        --color-emerald-50: oklch(26.2% 0.051 172.552);
+        --color-emerald-100: oklch(37.8% 0.077 168.94);
+        --color-emerald-200: oklch(43.2% 0.095 166.913);
+        --color-emerald-300: oklch(50.8% 0.118 165.612);
+        --color-emerald-400: oklch(59.6% 0.145 163.225);
+        --color-emerald-500: oklch(69.6% 0.17 162.48);
+        --color-emerald-600: oklch(76.5% 0.177 163.223);
+        --color-emerald-700: oklch(84.5% 0.143 164.978);
+        --color-emerald-800: oklch(90.5% 0.093 164.15);
+        --color-emerald-900: oklch(95% 0.052 163.051);
+        --color-emerald-950: oklch(97.9% 0.021 166.113);
+        --color-red-50: oklch(25.8% 0.092 26.042);
+        --color-red-100: oklch(39.6% 0.141 25.723);
+        --color-red-200: oklch(44.4% 0.177 26.899);
+        --color-red-300: oklch(50.5% 0.213 27.518);
+        --color-red-400: oklch(57.7% 0.245 27.325);
+        --color-red-500: oklch(63.7% 0.237 25.331);
+        --color-red-600: oklch(70.4% 0.191 22.216);
+        --color-red-700: oklch(80.8% 0.114 19.571);
+        --color-red-800: oklch(88.5% 0.062 18.334);
+        --color-red-900: oklch(93.6% 0.032 17.717);
+        --color-red-950: oklch(97.1% 0.013 17.38);
+        --color-amber-50: oklch(27.9% 0.077 45.635);
+        --color-amber-100: oklch(41.4% 0.112 45.904);
+        --color-amber-200: oklch(47.3% 0.137 46.201);
+        --color-amber-300: oklch(55.5% 0.163 48.998);
+        --color-amber-400: oklch(66.6% 0.179 58.318);
+        --color-amber-500: oklch(76.9% 0.188 70.08);
+        --color-amber-600: oklch(82.8% 0.189 84.429);
+        --color-amber-700: oklch(87.9% 0.169 91.605);
+        --color-amber-800: oklch(92.4% 0.12 95.746);
+        --color-amber-900: oklch(96.2% 0.059 95.617);
+        --color-amber-950: oklch(98.7% 0.022 95.277);
+        --color-indigo-50: oklch(25.7% 0.09 281.288);
+        --color-indigo-100: oklch(35.9% 0.144 278.697);
+        --color-indigo-200: oklch(39.8% 0.195 277.366);
+        --color-indigo-300: oklch(45.7% 0.24 277.023);
+        --color-indigo-400: oklch(51.1% 0.262 276.966);
+        --color-indigo-500: oklch(58.5% 0.233 277.117);
+        --color-indigo-600: oklch(67.3% 0.182 276.935);
+        --color-indigo-700: oklch(78.5% 0.115 274.713);
+        --color-indigo-800: oklch(87% 0.065 274.039);
+        --color-indigo-900: oklch(93% 0.034 272.788);
+        --color-indigo-950: oklch(96.2% 0.018 272.314);
+        --color-purple-50: oklch(29.1% 0.149 302.717);
+        --color-purple-100: oklch(38.1% 0.176 304.987);
+        --color-purple-200: oklch(43.8% 0.218 303.724);
+        --color-purple-300: oklch(49.6% 0.265 301.924);
+        --color-purple-400: oklch(55.8% 0.288 302.321);
+        --color-purple-500: oklch(62.7% 0.265 303.9);
+        --color-purple-600: oklch(71.4% 0.203 305.504);
+        --color-purple-700: oklch(82.7% 0.119 306.383);
+        --color-purple-800: oklch(90.2% 0.063 306.703);
+        --color-purple-900: oklch(94.6% 0.033 307.174);
+        --color-purple-950: oklch(97.7% 0.014 308.299);
+        --color-teal-50: oklch(27.7% 0.046 192.524);
+        --color-teal-100: oklch(38.6% 0.063 188.416);
+        --color-teal-200: oklch(43.7% 0.078 188.216);
+        --color-teal-300: oklch(51.1% 0.096 186.391);
+        --color-teal-400: oklch(60% 0.118 184.704);
+        --color-teal-500: oklch(70.4% 0.14 182.503);
+        --color-teal-600: oklch(77.7% 0.152 181.912);
+        --color-teal-700: oklch(85.5% 0.138 181.071);
+        --color-teal-800: oklch(91% 0.096 180.426);
+        --color-teal-900: oklch(95.3% 0.051 180.801);
+        --color-teal-950: oklch(98.4% 0.014 180.72);
+        --color-yellow-50: oklch(28.6% 0.066 53.813);
+        --color-yellow-100: oklch(42.1% 0.095 57.708);
+        --color-yellow-200: oklch(47.6% 0.114 61.907);
+        --color-yellow-300: oklch(55.4% 0.135 66.442);
+        --color-yellow-400: oklch(68.1% 0.162 75.834);
+        --color-yellow-500: oklch(79.5% 0.184 86.047);
+        --color-yellow-600: oklch(85.2% 0.199 91.936);
+        --color-yellow-700: oklch(90.5% 0.182 98.111);
+        --color-yellow-800: oklch(94.5% 0.129 101.54);
+        --color-yellow-900: oklch(97.3% 0.071 103.193);
+        --color-yellow-950: oklch(98.7% 0.026 102.212);
+        --color-orange-50: oklch(26.6% 0.079 36.259);
+        --color-orange-100: oklch(40.8% 0.123 38.172);
+        --color-orange-200: oklch(47% 0.157 37.304);
+        --color-orange-300: oklch(55.3% 0.195 38.402);
+        --color-orange-400: oklch(64.6% 0.222 41.116);
+        --color-orange-500: oklch(70.5% 0.213 47.604);
+        --color-orange-600: oklch(75% 0.183 55.934);
+        --color-orange-700: oklch(83.7% 0.128 66.29);
+        --color-orange-800: oklch(90.1% 0.076 70.697);
+        --color-orange-900: oklch(95.4% 0.038 75.164);
+        --color-orange-950: oklch(98% 0.016 73.684);
+        --color-green-50: oklch(26.6% 0.065 152.934);
+        --color-green-100: oklch(39.3% 0.095 152.535);
+        --color-green-200: oklch(44.8% 0.119 151.328);
+        --color-green-300: oklch(52.7% 0.154 150.069);
+        --color-green-400: oklch(62.7% 0.194 149.214);
+        --color-green-500: oklch(72.3% 0.219 149.579);
+        --color-green-600: oklch(79.2% 0.209 151.711);
+        --color-green-700: oklch(87.1% 0.15 154.449);
+        --color-green-800: oklch(92.5% 0.084 155.995);
+        --color-green-900: oklch(96.2% 0.044 156.743);
+        --color-green-950: oklch(98.2% 0.018 155.826);
+        --color-violet-50: oklch(28.3% 0.141 291.089);
+        --color-violet-100: oklch(38% 0.189 293.745);
+        --color-violet-200: oklch(43.2% 0.232 292.759);
+        --color-violet-300: oklch(49.1% 0.27 292.581);
+        --color-violet-400: oklch(54.1% 0.281 293.009);
+        --color-violet-500: oklch(60.6% 0.25 292.717);
+        --color-violet-600: oklch(70.2% 0.183 293.541);
+        --color-violet-700: oklch(81.1% 0.111 293.571);
+        --color-violet-800: oklch(89.4% 0.057 293.283);
+        --color-violet-900: oklch(94.3% 0.029 294.588);
+        --color-violet-950: oklch(96.9% 0.016 293.756);
+        --color-sky-50: oklch(29.3% 0.066 243.157);
+        --color-sky-100: oklch(39.1% 0.09 240.876);
+        --color-sky-200: oklch(44.3% 0.11 240.79);
+        --color-sky-300: oklch(50% 0.134 242.749);
+        --color-sky-400: oklch(58.8% 0.158 241.966);
+        --color-sky-500: oklch(68.5% 0.169 237.323);
+        --color-sky-600: oklch(74.6% 0.16 232.661);
+        --color-sky-700: oklch(82.8% 0.111 230.318);
+        --color-sky-800: oklch(90.1% 0.058 230.902);
+        --color-sky-900: oklch(95.1% 0.026 236.824);
+        --color-sky-950: oklch(97.7% 0.013 236.62);
+        --color-rose-50: oklch(27.1% 0.105 12.094);
+        --color-rose-100: oklch(41% 0.159 10.272);
+        --color-rose-200: oklch(45.5% 0.188 13.697);
+        --color-rose-300: oklch(51.4% 0.222 16.935);
+        --color-rose-400: oklch(58.6% 0.253 17.585);
+        --color-rose-500: oklch(64.5% 0.246 16.439);
+        --color-rose-600: oklch(71.2% 0.194 13.428);
+        --color-rose-700: oklch(81% 0.117 11.638);
+        --color-rose-800: oklch(89.2% 0.058 10.001);
+        --color-rose-900: oklch(94.1% 0.03 12.58);
+        --color-rose-950: oklch(96.9% 0.015 12.422);
+        --color-pink-50: oklch(28.4% 0.109 3.907);
+        --color-pink-100: oklch(40.8% 0.153 2.432);
+        --color-pink-200: oklch(45.9% 0.187 3.815);
+        --color-pink-300: oklch(52.5% 0.223 3.958);
+        --color-pink-400: oklch(59.2% 0.249 0.584);
+        --color-pink-500: oklch(65.6% 0.241 354.308);
+        --color-pink-600: oklch(71.8% 0.202 349.761);
+        --color-pink-700: oklch(82.3% 0.12 346.018);
+        --color-pink-800: oklch(89.9% 0.061 343.231);
+        --color-pink-900: oklch(94.8% 0.028 342.258);
+        --color-pink-950: oklch(97.1% 0.014 343.198);
+        --color-gold-50: #3a2800;
+        --color-gold-200: #6f4d00;
+        --color-gold-300: #a87500;
+        --color-gold-400: #f0b323;
+        --color-gold-500: #f6cf5d;
+        --color-gold-700: #fbe7a6;
+        --color-atk: oklch(87.9% 0.169 91.605);
+        --color-white: #1b2340;
+        --color-gray-200: var(--color-slate-200);
+        /* DARK-TOKENS:END */
+    }
+}
+:root[data-theme="dark"] {
+    /* DARK-TOKENS:BEGIN */
+        --color-slate-50: #0f1529;
+        --color-slate-100: #151c36;
+        --color-slate-200: #212a47;
+        --color-slate-300: #323d62;
+        --color-slate-400: #6f7b9a;
+        --color-slate-500: #8d98b6;
+        --color-slate-600: #a9b3cd;
+        --color-slate-700: #c3cbe0;
+        --color-slate-800: #dde2ef;
+        --color-slate-900: #eef1f8;
+        --color-slate-950: #f8f9fc;
+        --color-blue-50: oklch(28.2% 0.091 267.935);
+        --color-blue-100: oklch(37.9% 0.146 265.522);
+        --color-blue-200: oklch(42.4% 0.199 265.638);
+        --color-blue-300: oklch(48.8% 0.243 264.376);
+        --color-blue-400: oklch(54.6% 0.245 262.881);
+        --color-blue-500: oklch(62.3% 0.214 259.815);
+        --color-blue-600: oklch(70.7% 0.165 254.624);
+        --color-blue-700: oklch(80.9% 0.105 251.813);
+        --color-blue-800: oklch(88.2% 0.059 254.128);
+        --color-blue-900: oklch(93.2% 0.032 255.585);
+        --color-blue-950: oklch(97% 0.014 254.604);
+        --color-emerald-50: oklch(26.2% 0.051 172.552);
+        --color-emerald-100: oklch(37.8% 0.077 168.94);
+        --color-emerald-200: oklch(43.2% 0.095 166.913);
+        --color-emerald-300: oklch(50.8% 0.118 165.612);
+        --color-emerald-400: oklch(59.6% 0.145 163.225);
+        --color-emerald-500: oklch(69.6% 0.17 162.48);
+        --color-emerald-600: oklch(76.5% 0.177 163.223);
+        --color-emerald-700: oklch(84.5% 0.143 164.978);
+        --color-emerald-800: oklch(90.5% 0.093 164.15);
+        --color-emerald-900: oklch(95% 0.052 163.051);
+        --color-emerald-950: oklch(97.9% 0.021 166.113);
+        --color-red-50: oklch(25.8% 0.092 26.042);
+        --color-red-100: oklch(39.6% 0.141 25.723);
+        --color-red-200: oklch(44.4% 0.177 26.899);
+        --color-red-300: oklch(50.5% 0.213 27.518);
+        --color-red-400: oklch(57.7% 0.245 27.325);
+        --color-red-500: oklch(63.7% 0.237 25.331);
+        --color-red-600: oklch(70.4% 0.191 22.216);
+        --color-red-700: oklch(80.8% 0.114 19.571);
+        --color-red-800: oklch(88.5% 0.062 18.334);
+        --color-red-900: oklch(93.6% 0.032 17.717);
+        --color-red-950: oklch(97.1% 0.013 17.38);
+        --color-amber-50: oklch(27.9% 0.077 45.635);
+        --color-amber-100: oklch(41.4% 0.112 45.904);
+        --color-amber-200: oklch(47.3% 0.137 46.201);
+        --color-amber-300: oklch(55.5% 0.163 48.998);
+        --color-amber-400: oklch(66.6% 0.179 58.318);
+        --color-amber-500: oklch(76.9% 0.188 70.08);
+        --color-amber-600: oklch(82.8% 0.189 84.429);
+        --color-amber-700: oklch(87.9% 0.169 91.605);
+        --color-amber-800: oklch(92.4% 0.12 95.746);
+        --color-amber-900: oklch(96.2% 0.059 95.617);
+        --color-amber-950: oklch(98.7% 0.022 95.277);
+        --color-indigo-50: oklch(25.7% 0.09 281.288);
+        --color-indigo-100: oklch(35.9% 0.144 278.697);
+        --color-indigo-200: oklch(39.8% 0.195 277.366);
+        --color-indigo-300: oklch(45.7% 0.24 277.023);
+        --color-indigo-400: oklch(51.1% 0.262 276.966);
+        --color-indigo-500: oklch(58.5% 0.233 277.117);
+        --color-indigo-600: oklch(67.3% 0.182 276.935);
+        --color-indigo-700: oklch(78.5% 0.115 274.713);
+        --color-indigo-800: oklch(87% 0.065 274.039);
+        --color-indigo-900: oklch(93% 0.034 272.788);
+        --color-indigo-950: oklch(96.2% 0.018 272.314);
+        --color-purple-50: oklch(29.1% 0.149 302.717);
+        --color-purple-100: oklch(38.1% 0.176 304.987);
+        --color-purple-200: oklch(43.8% 0.218 303.724);
+        --color-purple-300: oklch(49.6% 0.265 301.924);
+        --color-purple-400: oklch(55.8% 0.288 302.321);
+        --color-purple-500: oklch(62.7% 0.265 303.9);
+        --color-purple-600: oklch(71.4% 0.203 305.504);
+        --color-purple-700: oklch(82.7% 0.119 306.383);
+        --color-purple-800: oklch(90.2% 0.063 306.703);
+        --color-purple-900: oklch(94.6% 0.033 307.174);
+        --color-purple-950: oklch(97.7% 0.014 308.299);
+        --color-teal-50: oklch(27.7% 0.046 192.524);
+        --color-teal-100: oklch(38.6% 0.063 188.416);
+        --color-teal-200: oklch(43.7% 0.078 188.216);
+        --color-teal-300: oklch(51.1% 0.096 186.391);
+        --color-teal-400: oklch(60% 0.118 184.704);
+        --color-teal-500: oklch(70.4% 0.14 182.503);
+        --color-teal-600: oklch(77.7% 0.152 181.912);
+        --color-teal-700: oklch(85.5% 0.138 181.071);
+        --color-teal-800: oklch(91% 0.096 180.426);
+        --color-teal-900: oklch(95.3% 0.051 180.801);
+        --color-teal-950: oklch(98.4% 0.014 180.72);
+        --color-yellow-50: oklch(28.6% 0.066 53.813);
+        --color-yellow-100: oklch(42.1% 0.095 57.708);
+        --color-yellow-200: oklch(47.6% 0.114 61.907);
+        --color-yellow-300: oklch(55.4% 0.135 66.442);
+        --color-yellow-400: oklch(68.1% 0.162 75.834);
+        --color-yellow-500: oklch(79.5% 0.184 86.047);
+        --color-yellow-600: oklch(85.2% 0.199 91.936);
+        --color-yellow-700: oklch(90.5% 0.182 98.111);
+        --color-yellow-800: oklch(94.5% 0.129 101.54);
+        --color-yellow-900: oklch(97.3% 0.071 103.193);
+        --color-yellow-950: oklch(98.7% 0.026 102.212);
+        --color-orange-50: oklch(26.6% 0.079 36.259);
+        --color-orange-100: oklch(40.8% 0.123 38.172);
+        --color-orange-200: oklch(47% 0.157 37.304);
+        --color-orange-300: oklch(55.3% 0.195 38.402);
+        --color-orange-400: oklch(64.6% 0.222 41.116);
+        --color-orange-500: oklch(70.5% 0.213 47.604);
+        --color-orange-600: oklch(75% 0.183 55.934);
+        --color-orange-700: oklch(83.7% 0.128 66.29);
+        --color-orange-800: oklch(90.1% 0.076 70.697);
+        --color-orange-900: oklch(95.4% 0.038 75.164);
+        --color-orange-950: oklch(98% 0.016 73.684);
+        --color-green-50: oklch(26.6% 0.065 152.934);
+        --color-green-100: oklch(39.3% 0.095 152.535);
+        --color-green-200: oklch(44.8% 0.119 151.328);
+        --color-green-300: oklch(52.7% 0.154 150.069);
+        --color-green-400: oklch(62.7% 0.194 149.214);
+        --color-green-500: oklch(72.3% 0.219 149.579);
+        --color-green-600: oklch(79.2% 0.209 151.711);
+        --color-green-700: oklch(87.1% 0.15 154.449);
+        --color-green-800: oklch(92.5% 0.084 155.995);
+        --color-green-900: oklch(96.2% 0.044 156.743);
+        --color-green-950: oklch(98.2% 0.018 155.826);
+        --color-violet-50: oklch(28.3% 0.141 291.089);
+        --color-violet-100: oklch(38% 0.189 293.745);
+        --color-violet-200: oklch(43.2% 0.232 292.759);
+        --color-violet-300: oklch(49.1% 0.27 292.581);
+        --color-violet-400: oklch(54.1% 0.281 293.009);
+        --color-violet-500: oklch(60.6% 0.25 292.717);
+        --color-violet-600: oklch(70.2% 0.183 293.541);
+        --color-violet-700: oklch(81.1% 0.111 293.571);
+        --color-violet-800: oklch(89.4% 0.057 293.283);
+        --color-violet-900: oklch(94.3% 0.029 294.588);
+        --color-violet-950: oklch(96.9% 0.016 293.756);
+        --color-sky-50: oklch(29.3% 0.066 243.157);
+        --color-sky-100: oklch(39.1% 0.09 240.876);
+        --color-sky-200: oklch(44.3% 0.11 240.79);
+        --color-sky-300: oklch(50% 0.134 242.749);
+        --color-sky-400: oklch(58.8% 0.158 241.966);
+        --color-sky-500: oklch(68.5% 0.169 237.323);
+        --color-sky-600: oklch(74.6% 0.16 232.661);
+        --color-sky-700: oklch(82.8% 0.111 230.318);
+        --color-sky-800: oklch(90.1% 0.058 230.902);
+        --color-sky-900: oklch(95.1% 0.026 236.824);
+        --color-sky-950: oklch(97.7% 0.013 236.62);
+        --color-rose-50: oklch(27.1% 0.105 12.094);
+        --color-rose-100: oklch(41% 0.159 10.272);
+        --color-rose-200: oklch(45.5% 0.188 13.697);
+        --color-rose-300: oklch(51.4% 0.222 16.935);
+        --color-rose-400: oklch(58.6% 0.253 17.585);
+        --color-rose-500: oklch(64.5% 0.246 16.439);
+        --color-rose-600: oklch(71.2% 0.194 13.428);
+        --color-rose-700: oklch(81% 0.117 11.638);
+        --color-rose-800: oklch(89.2% 0.058 10.001);
+        --color-rose-900: oklch(94.1% 0.03 12.58);
+        --color-rose-950: oklch(96.9% 0.015 12.422);
+        --color-pink-50: oklch(28.4% 0.109 3.907);
+        --color-pink-100: oklch(40.8% 0.153 2.432);
+        --color-pink-200: oklch(45.9% 0.187 3.815);
+        --color-pink-300: oklch(52.5% 0.223 3.958);
+        --color-pink-400: oklch(59.2% 0.249 0.584);
+        --color-pink-500: oklch(65.6% 0.241 354.308);
+        --color-pink-600: oklch(71.8% 0.202 349.761);
+        --color-pink-700: oklch(82.3% 0.12 346.018);
+        --color-pink-800: oklch(89.9% 0.061 343.231);
+        --color-pink-900: oklch(94.8% 0.028 342.258);
+        --color-pink-950: oklch(97.1% 0.014 343.198);
+        --color-gold-50: #3a2800;
+        --color-gold-200: #6f4d00;
+        --color-gold-300: #a87500;
+        --color-gold-400: #f0b323;
+        --color-gold-500: #f6cf5d;
+        --color-gold-700: #fbe7a6;
+        --color-atk: oklch(87.9% 0.169 91.605);
+        --color-white: #1b2340;
+        --color-gray-200: var(--color-slate-200);
+        /* DARK-TOKENS:END */
+}

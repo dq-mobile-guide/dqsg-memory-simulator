@@ -1,0 +1,13 @@
+import { L, realMemories } from './load.mjs';
+const { memories } = realMemories();
+const jobs = L.JOB_CATEGORIES.flatMap(c => c.jobs);
+const t = (name, f) => { const s = performance.now(); const r = f(); console.log(name.padEnd(46), (performance.now() - s).toFixed(0).padStart(5), 'ms', r.length, 'results'); };
+const sage = jobs.find(j => j.name === '賢者'), pal = jobs.find(j => j.name === '聖騎士'), war = jobs.find(j => j.name === '戰士');
+const R = (kind, min, thr = 0) => ({ kind, thr, min });
+t('賢者 4格 無條件 Cost393', () => L.computeCombinations(memories, 393, 'comprehensive', [], sage.slots, '賢者'));
+t('賢者 4格 物理ダメージ×4', () => L.computeCombinations(memories, 393, 'comprehensive', [R('物理ダメージ', 4)], sage.slots, '賢者'));
+t('聖騎士 4格 物理×2 + 炎物理×2', () => L.computeCombinations(memories, 393, 'comprehensive', [R('物理ダメージ', 2), R('炎属性物理ダメージ', 2)], pal.slots, '聖騎士'));
+t('聖騎士 4格 物理×1+炎物理×1+風物理×1+氷物理×1', () => L.computeCombinations(memories, 393, 'comprehensive', [R('物理ダメージ', 1), R('炎属性物理ダメージ', 1), R('風属性物理ダメージ', 1), R('氷属性物理ダメージ', 1)], pal.slots, '聖騎士'));
+t('戰士 3格 物理×3', () => L.computeCombinations(memories, 280, 'atk', [R('物理ダメージ', 3)], war.slots, '戰士'));
+t('戰士 3格 呪文×3 (heal)', () => L.computeCombinations(memories, 280, 'heal', [R('呪文ダメージ', 3)], war.slots, '戰士'));
+t('戰士 3格 物理×14（不可能）', () => L.computeCombinations(memories, 280, 'atk', [R('物理ダメージ', 14)], war.slots, '戰士'));
