@@ -5,8 +5,8 @@
 //   src/main.jsx     程式進入點；其餘模組見 README.md 的「程式結構」。
 //   src/sw.js        Service Worker 原始碼；__BUILD_HASH__ 會換成這次建置的雜湊，輸出成 sw.js。
 //   src/manifest.webmanifest   PWA 設定，原樣複製成 manifest.webmanifest。
-//   index.html       建置結果：JS 與 CSS 都已編譯、壓縮並內嵌（頁面只剩 React 兩支外部腳本）。
-//   sw.js、manifest.webmanifest   隨 index.html 一起建置的輸出；上線時三個檔案要一起放（再加 app-icons/、memory-icons/、og-image.jpg）。
+//   index.html       建置結果：JS 與 CSS 都已編譯、壓縮並內嵌（React 也打包在內，除了廣告外沒有外部腳本）。
+//   sw.js、manifest.webmanifest   隨 index.html 一起建置的輸出；哪幾個要一起更新見 README（上線另需 app-icons/、memory-icons/、og-image.jpg）。
 //
 // 用法（在這個資料夾）：
 //   npm install                 # 第一次使用：安裝 esbuild、tailwindcss 等（見 package.json）

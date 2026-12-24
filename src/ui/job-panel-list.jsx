@@ -6,7 +6,7 @@ import { JobPanelRow } from './job-panel-row.jsx';
 
 // === 職業面板：列表模式 ===
 // 一格（記憶體面板）一張卡，連續排列：圓幣（格子顏色＋編號）、「記憶體面板N」、可放／持有隻數、條件標籤、效果、橫向一列的名單（JobPanelRow，最多 8 隻）。
-// 格子顏色只表示「這格只收哪個顏色」，所以用圓幣；持有與否另外用名牌與灰階表示（顏色分工見專案文件 job-panel-visual-design.md）。
+// 格子顏色只表示「這格只收哪個顏色」，所以用圓幣；持有與否另外用名牌與灰階表示。
 
 // 圓幣（SlotCoin）放在 job-panel-marks.jsx（row 也要用，放這裡會變成 list↔row 互相 import）；這裡原樣再匯出，其他檔案照舊從這裡 import。
 export { SlotCoin };
