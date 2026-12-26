@@ -144,7 +144,7 @@ tests/                  測試（見下）
 | 設定區、本機紀錄 | `npm run test:area -- settings` |
 | 試算表換版、新增頭像 | `npm run test:area -- data`（步驟見下） |
 | 離線、建置、Service Worker | `npm run test:area -- pwa` |
-| 共用檔（`i18n.js`、`styles.css`、`app.jsx`、`tests/harness.mjs`、`tests/idle.mjs`），或要交付 `index.html` 之前 | `npm test` 全跑 |
+| 共用檔（`i18n.js`、`styles.css`、`app.jsx`、`src/ui/sheet.jsx`、`tests/harness.mjs`、`tests/idle.mjs`），或要交付 `index.html` 之前 | `npm test` 全跑 |
 
 ### 資料與測試分開
 
