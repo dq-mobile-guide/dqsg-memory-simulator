@@ -9,7 +9,7 @@ import { facetValueZh } from '../src/logic/owned-view.js';
 const realCsv = fs.readFileSync(ROOT + 'tests/real.csv', 'utf8');
 const ICONS = ROOT + 'memory-icons/';
 // 遊戲裡灰階預留、沒有截圖的編號（有了截圖就從這裡拿掉；測試會提醒）
-const PLACEHOLDERS = ['E-038', 'E-039', 'E-040', 'E-041'];
+const PLACEHOLDERS = [];
 const COLORS = ['黃色', '藍色', '紅色', '綠色', '紫色'];   // 程式內部的顏色名（試算表的 黃／青／赤／綠／紫 讀進來後會統一成這些）
 const RARITIES = ['よくみかける', 'めずらしい', '超めずらしい'];
 const notes = [];

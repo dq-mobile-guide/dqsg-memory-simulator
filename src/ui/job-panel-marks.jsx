@@ -48,7 +48,7 @@ export const Stamp = ({ kind, className = '' }) => {
 // 樹狀圖上「放了記憶體的幣」的臉：頭像＋右上章，用 HTML 疊在 SVG 上（頭像要能處理載入失敗，章要用圖示元件）。
 // 位置與寬度（百分比）由樹狀圖算好用 style 傳進來；元件自己是 inline-size 容器，裡面的大小都用 cqi（容器寬度的 1%），
 // 所以手機（幣約 65px）到電腦版（約 110px）都等比縮放，不必猜像素。底板（格子色淡底＋實線邊）畫在 SVG 裡，這裡只放頭像與章。
-// 沒有頭像（檔案不存在或載入失敗）時是格子色的圓加「Cost N」：目前 4 隻（E-038～E-041）。
+// 沒有頭像（檔案不存在或載入失敗）時是格子色的圓加「Cost N」。
 export const TreeCoinFace = ({ memory, manual, costText, style }) => {
     const src = iconUrl(memory.no);
     const [failed, setFailed] = useState(false);

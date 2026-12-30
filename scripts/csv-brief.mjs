@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parseCSV, NO_ALIASES, sanitizeNo } from '../src/logic/csv.js';
 
 // 遊戲裡灰階預留、沒有截圖的編號。要和 tests/data_check.mjs 的 PLACEHOLDERS 同步。
-const PLACEHOLDERS = ['E-038', 'E-039', 'E-040', 'E-041'];
+const PLACEHOLDERS = [];
 const MAX_LINES = 30;
 const MAX_WIDTH = 160;
 
