@@ -491,6 +491,7 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
     const after = await stored(page);
     ok(after.level === '58' && after.job === '戰士', `${tag}：匯入後 58 沒有遺失 ${JSON.stringify(after)}`);
     // 已存的 55 不會被新的預設值 60 蓋掉
+    await nav('compose');
     await setStored(page, { v: 1, job: '聖騎士', level: '55', excluded: [] });
     await reload(page);
     ok((await chip()).includes('Cost 393') && (await stored(page)).level === '55', `${tag}：存的 55 仍是 55，實際 ${await chip()}`);
