@@ -116,7 +116,7 @@ const withSystem = (system, o = {}) => mem({ ...o, extra: { System: system } });
             if (c.max !== null) { boundary++; ok(!matchPanel(mem({ ...atMax, id: 0, [c.key]: c.max + 1 }), p), `${where}：${c.key} 比上限 ${c.max} 多 1 不符合`); }
         });
     }));
-    ok(panels === 80, `9 職共 80 格（基本職 5×8 ＋ 上級職 4×10），實際 ${panels}`);
+    ok(panels === 84, `9 職共 84 格（基本職 5×8 ＋ 上級職 4×11），實際 ${panels}`);
     ok(boundary >= 100, `邊界檢查筆數 ${boundary}`);
 }
 
@@ -186,7 +186,7 @@ const withSystem = (system, o = {}) => mem({ ...o, extra: { System: system } });
 
 // ---- 8. 資料結構（資料檔與本邏輯接得上）
 {
-    ok(JOB_PANEL_JOBS.length === 9 && JOB_PANEL_JOBS.every(j => j.panels.length === (j.tree === 'base' ? 8 : 10)), '9 職：基本職 8 格、上級職 10 格');
+    ok(JOB_PANEL_JOBS.length === 9 && JOB_PANEL_JOBS.every(j => j.panels.length === (j.tree === 'base' ? 8 : 11)), '9 職：基本職 8 格、上級職 11 格');
     ok(JOB_PANEL_JOBS.every(j => j.panels.every(p => p.effects.length === p.conds.length)), '每格效果數＝條件數');
     ok(JOB_PANEL_JOBS.every(j => JOB_PANEL_TREES[j.tree].nodes.filter(n => n.type === 'memory').map(n => n.panel).sort((x, y) => x - y).join() === j.panels.map(p => p.no).join()), '每一格在樹上都有對應的記憶體節點');
     ok(jobPanelByName('戰士').panels.length === 8 && jobPanelByName('不存在') === null, '依名稱找職業');
@@ -244,7 +244,7 @@ const withSystem = (system, o = {}) => mem({ ...o, extra: { System: system } });
 // ---- 8. 卡片文字：效果（zh 翻譯、ja 原文）與條件標籤
 {
     const allEffects = [...new Set(JOB_PANEL_JOBS.flatMap(j => j.panels.flatMap(p => p.effects)))];
-    ok(allEffects.length === 44, `資料裡不重複的效果字串共 44 種（實際 ${allEffects.length}）`);
+    ok(allEffects.length === 52, `資料裡不重複的效果字串共 52 種（實際 ${allEffects.length}）`);
     ok(allEffects.every(e => panelEffectText(e, 'ja') === e), '日文：效果照遊戲原文，一個字都不動');
     const zh = allEffects.map(e => panelEffectText(e, 'zh-TW'));
     ok(zh.every(z => !/[ぁ-んァ-ヶ]/.test(z)), `繁中：每一種效果都翻乾淨，不留假名（${zh.filter(z => /[ぁ-んァ-ヶ]/.test(z)).join('、')}）`);

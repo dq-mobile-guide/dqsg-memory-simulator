@@ -67,24 +67,24 @@ const EXPECT = {
         }
     },
     聖騎士: {
-        counts: [8, 11, 2, 1, 1, 1, 1, 1, 1, 1],
+        counts: [8, 11, 2, 1, 1, 1, 1, 1, 1, 1, 1],
         includes: { 1: 'ムーンキメラ', 2: 'ビッグハンマー' },
-        names: { 3: ['はじまり', '戦士'], 4: ['僧侶'], 5: ['ひとつめピエロ'], 6: ['ドラキーマ'], 7: ['亡者のひとだま'], 8: ['エビルホーク'], 9: ['パラディン【緑】'], 10: ['パラディン【黄】'] }
+        names: { 3: ['はじまり', '戦士'], 4: ['僧侶'], 5: ['ひとつめピエロ'], 6: ['ドラキーマ'], 7: ['亡者のひとだま'], 8: ['エビルホーク'], 9: ['パラディン【緑】'], 10: ['パラディン【黄】'], 11: ['ムーンキメラ'] }
     },
     賢者: {
-        counts: [11, 7, 1, 1, 1, 2, 1, 2, 1, 1],
+        counts: [11, 7, 1, 1, 1, 2, 1, 2, 1, 1, 1],
         includes: { 1: 'ビッグハンマー', 2: 'しろバラのきし' },
-        names: { 3: ['僧侶'], 4: ['魔法使い'], 5: ['ぼうれい剣士'], 6: ['ベビーマジシャン', 'バルザック'], 7: ['ベホイムスライム'], 8: ['ビッグハンマー', '亡者のひとだま'], 9: ['賢者【紫】'], 10: ['賢者【緑】'] }
+        names: { 3: ['僧侶'], 4: ['魔法使い'], 5: ['ぼうれい剣士'], 6: ['ベビーマジシャン', 'バルザック'], 7: ['ベホイムスライム'], 8: ['ビッグハンマー', '亡者のひとだま'], 9: ['賢者【紫】'], 10: ['賢者【緑】'], 11: ['ライムスライム'] }
     },
     遊俠: {
-        counts: [10, 8, 1, 1, 1, 1, 2, 1, 1, 1],
+        counts: [10, 8, 1, 1, 1, 1, 2, 1, 1, 1, 1],
         includes: { 1: 'レッドアーチャー', 2: 'レモンスライム' },
-        names: { 3: ['武闘家'], 4: ['盗賊'], 5: ['スマイルロック'], 6: ['ミニデーモン'], 7: ['ひくいどり', 'ガルーダ'], 8: ['レッドアーチャー'], 9: ['レンジャー【青】'], 10: ['レンジャー【赤】'] }
+        names: { 3: ['武闘家'], 4: ['盗賊'], 5: ['スマイルロック'], 6: ['ミニデーモン'], 7: ['ひくいどり', 'ガルーダ'], 8: ['レッドアーチャー'], 9: ['レンジャー【青】'], 10: ['レンジャー【赤】'], 11: ['レモンスライム'] }
     },
     戰鬥大師: {
-        counts: [8, 10, 2, 1, 1, 1, 1, 1, 1, 1],
+        counts: [8, 10, 2, 1, 1, 1, 1, 1, 1, 1, 1],
         includes: { 1: 'ムーンキメラ', 2: 'レッドアーチャー' },
-        names: { 3: ['はじまり', '戦士'], 4: ['武闘家'], 5: ['ミニデーモン'], 6: ['ドラキーマ'], 7: ['レッドアーチャー'], 8: ['ムーンキメラ'], 9: ['バトルマスター【赤】'], 10: ['バトルマスター【黄】'] }
+        names: { 3: ['はじまり', '戦士'], 4: ['武闘家'], 5: ['ミニデーモン'], 6: ['ドラキーマ'], 7: ['レッドアーチャー'], 8: ['ムーンキメラ'], 9: ['バトルマスター【赤】'], 10: ['バトルマスター【黄】'], 11: ['ひとつめピエロ'] }
     }
 };
 
@@ -136,7 +136,7 @@ JOB_PANEL_JOBS.forEach(job => job.panels.forEach((p, i) => {
         const got = new Set(jobPanelByName(name).panels.map(p => p.color));
         ok(got.size === 2 && cs.every(c => got.has(c)), `${name}：只有${cs.join('、')}兩色`);
     });
-    ok(JSON.stringify(jobPanelByName('聖騎士').panels.map(p => p.color)) === JSON.stringify(['黃色', '綠色', '黃色', '綠色', '黃色', '黃色', '綠色', '綠色', '綠色', '黃色']), '聖騎士 10 格的顏色順序與文件一致');
+    ok(JSON.stringify(jobPanelByName('聖騎士').panels.map(p => p.color)) === JSON.stringify(['黃色', '綠色', '黃色', '綠色', '黃色', '黃色', '綠色', '綠色', '綠色', '黃色', '黃色']), '聖騎士 11 格的顏色順序與文件一致');
 
     // 基本職：面板 1～4 是單一 Cost 門檻（5／10／20／30，五職相同）；面板 7 五職都是「Cost≥10、???系」；面板 8 的第二條是一個能力值上限
     const EIGHT = { 戰士: ['def', 100], 魔法使: ['matk', 100], 武術家: ['atk', 90], 盜賊: ['dex', 65], 僧侶: ['heal', 85] };
@@ -169,19 +169,19 @@ JOB_PANEL_JOBS.forEach(job => job.panels.forEach((p, i) => {
         僧侶: [...BASE_1_4, 'cost>=60 エレメント系', 'cost>=70 怪人系', 'cost>=10 ???系', 'cost>=80 heal<=85'],
         武術家: [...BASE_1_4, 'cost>=70 怪人系', 'cost>=50 あくま系', 'cost>=10 ???系', 'cost>=80 atk<=90'],
         盜賊: [...BASE_1_4, 'cost>=40 物質系', 'cost>=60 ゾンビ系', 'cost>=10 ???系', 'cost>=80 dex<=65'],
-        聖騎士: [T4, T4, '???系 def<=8', '???系 hp<=8', 'cost<=60 atk>=30 あくま系', 'cost>=25 鳥系 cost<=30', 'cost>=65 heal<=60 エレメント系', 'cost>=60 cost<=65 鳥系', 'def>=12 heal<=40 ???系 cost<=15', 'def>=12 atk<=40 ???系 cost<=15'],
-        賢者: [T4, T4, '???系 hp<=8', '???系 matk<=8', 'cost>=45 heal>=60 cost<=50', 'heal>=25 cost<=50 あくま系', 'cost>=50 matk>=50 スライム系', 'cost>=65 heal>=55 cost<=70', 'matk>=12 heal<=40 ???系 cost<=15', 'matk>=12 heal<=40 ???系 cost<=15'],
-        遊俠: [T4, T4, '???系 atk<=8', '???系 matk<=8', 'heal>=20 cost<=70 matk<=20', 'cost>=45 あくま系 cost<=50', 'atk>=40 cost<=70 鳥系', 'cost>=70 cost<=90 怪人系', 'dex>=12 ???系 atk<=75 cost<=15', 'atk>=12 ???系 matk<=50 cost<=15'],
-        戰鬥大師: [T4, T4, '???系 atk<=8', '???系 atk<=8', 'cost>=45 あくま系 cost<=50', 'cost>=25 heal<=10 鳥系', 'heal<=40 def>=40 怪人系', 'cost<=85 cost>=70 鳥系', 'dex>=15 ???系 matk<=1 cost<=15', 'hp>=15 ???系 heal<=1 cost<=15']
+        聖騎士: [T4, T4, '???系 def<=8', '???系 hp<=8', 'cost<=60 atk>=30 あくま系', 'cost>=25 鳥系 cost<=30', 'cost>=65 heal<=60 エレメント系', 'cost>=60 cost<=65 鳥系', 'def>=12 heal<=40 ???系 cost<=15', 'def>=12 atk<=40 ???系 cost<=15', 'cost<=85 dex>=20 cost>=70 鳥系'],
+        賢者: [T4, T4, '???系 hp<=8', '???系 matk<=8', 'cost>=45 heal>=60 cost<=50', 'heal>=25 cost<=50 あくま系', 'cost>=50 matk>=50 スライム系', 'cost>=65 heal>=55 cost<=70', 'matk>=12 heal<=40 ???系 cost<=15', 'matk>=12 heal<=40 ???系 cost<=15', 'cost>=40 mdef>=50 dex<=50 スライム系'],
+        遊俠: [T4, T4, '???系 atk<=8', '???系 matk<=8', 'heal>=20 cost<=70 matk<=20', 'cost>=45 あくま系 cost<=50', 'atk>=40 cost<=70 鳥系', 'cost>=70 cost<=90 怪人系', 'dex>=12 ???系 atk<=75 cost<=15', 'atk>=12 ???系 matk<=50 cost<=15', 'dex<=65 matk>=30 cost>=65 スライム系'],
+        戰鬥大師: [T4, T4, '???系 atk<=8', '???系 atk<=8', 'cost>=45 あくま系 cost<=50', 'cost>=25 heal<=10 鳥系', 'heal<=40 def>=40 怪人系', 'cost<=85 cost>=70 鳥系', 'dex>=15 ???系 matk<=1 cost<=15', 'hp>=15 ???系 heal<=1 cost<=15', 'cost>=35 cost<=60 atk>=30 あくま系']
     };
-    const COLORS = { 聖騎士: '黃綠黃綠黃黃綠綠綠黃', 戰鬥大師: '黃赤黃赤赤黃赤黃赤黃', 遊俠: '赤青赤青青赤青赤青赤', 賢者: '綠紫綠紫紫綠紫綠紫綠' };
+    const COLORS = { 聖騎士: '黃綠黃綠黃黃綠綠綠黃黃', 戰鬥大師: '黃赤黃赤赤黃赤黃赤黃黃', 遊俠: '赤青赤青青赤青赤青赤青', 賢者: '綠紫綠紫紫綠紫綠紫綠紫' };
     const COLOR_NAME = { 黃: '黃色', 綠: '綠色', 赤: '紅色', 青: '藍色', 紫: '紫色' };
     const asText = (p) => p.conds.map(c => (c[0] === 'system' ? c[2] : `${c[0]}${c[1]}${c[2]}`)).sort().join(' ');
     JOB_PANEL_JOBS.forEach(j => {
         const ex = TEXT[j.name];
         ok(ex && ex.length === j.panels.length, `${j.name}：文件表的格數與資料相同`);
         j.panels.forEach((p, i) => ok(ex && asText(p) === ex[i].split(' ').sort().join(' '), `${j.name} 面板${p.no}：條件應為「${ex && ex[i]}」，資料是「${p.conds.map(c => (c[0] === 'system' ? c[2] : `${c[0]}${c[1]}${c[2]}`)).join(' ')}」`));
-        if (COLORS[j.name]) ok(j.panels.map(p => p.color).join() === [...COLORS[j.name]].map(c => COLOR_NAME[c]).join(), `${j.name}：10 格的顏色順序與文件一致`);
+        if (COLORS[j.name]) ok(j.panels.map(p => p.color).join() === [...COLORS[j.name]].map(c => COLOR_NAME[c]).join(), `${j.name}：11 格的顏色順序與文件一致`);
     });
 }
 
@@ -195,11 +195,11 @@ JOB_PANEL_JOBS.forEach(job => job.panels.forEach((p, i) => {
     ok(m && !matchPanel({ ...m, extra: { ...m.extra, System: 'エレメント系' } }, sage7), '系統是舊版試算表的「エレメント系」時不符合（更正前的 0 隻）');
 }
 
-// ---- 5. 自動填滿：全部持有時每個職業都填得滿（基本職 8／8、上級職 10／10）；有缺口就是資料或試算表出了問題
+// ---- 5. 自動填滿：全部持有時每個職業都填得滿（基本職 8／8、上級職 11／11）；有缺口就是資料或試算表出了問題
 {
     const all = new Map(db.map(m => [m.id, 1]));
     for (const job of JOB_PANEL_JOBS) {
-        const want = job.tree === 'advanced' ? 10 : 8;
+        const want = job.tree === 'advanced' ? 11 : 8;
         const r = autoFill(job, db, { qtyById: all });
         ok(r.total === want && r.filled === want && r.gaps.length === 0, `自動填滿：全部持有時 ${job.name} ${r.filled}／${r.total}（應為 ${want}／${want}）${r.gaps.map(g => `；缺第 ${g.no} 格（${g.reason}）`).join('')}`);
     }

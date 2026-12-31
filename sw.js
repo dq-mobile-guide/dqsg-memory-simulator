@@ -7,7 +7,7 @@
 //
 // React 已經打包進 index.html，所以離線時只需要頁面本身、manifest 與圖示。
 
-const BUILD = '85a3ad61b3';
+const BUILD = '976a68e48b';
 const SHELL_CACHE = `dqsg-shell-${BUILD}`;
 const ICON_CACHE = 'dqsg-portraits-v1';      // 頭像不隨版本更新而清掉
 const LOCAL_SHELL = [

@@ -5,7 +5,7 @@
 //   - 顏色必須相同（這格只收該色記憶體）
 //   - 條件之間一律「且」；以上／以下含邊界
 //   - 系統（System 欄）要和格子寫的值完全相同，「???系」是試算表的字面值（還沒查到的占位），照字面比對
-export const STAT_KEYS = ['cost', 'hp', 'atk', 'matk', 'heal', 'def', 'dex'];
+export const STAT_KEYS = ['cost', 'hp', 'atk', 'matk', 'heal', 'def', 'mdef', 'dex'];
 
 // 每格名單最多列幾隻；超過的收進「+N／看全部」
 export const PANEL_CAP = 8;

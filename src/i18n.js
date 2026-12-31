@@ -504,14 +504,14 @@ export const DICTIONARY = {
         'atk_dex': 'こうげき力＋きようさ',
         'heal': 'かいふく魔力',
         'def': 'しゅび力',
-        'mdef': '呪文耐性',
+        'mdef': '呪文しゅび力',
         'dex': 'きようさ',
         'hp': 'さいだいHP',
         's_atk': '攻',
         's_matk': '攻魔',
         's_heal': '回魔',
         's_def': '守',
-        's_mdef': '呪耐',
+        's_mdef': '呪守',
         's_dex': '器'
     }
 };
