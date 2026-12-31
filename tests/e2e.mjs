@@ -168,7 +168,7 @@ const expectedTop = (limit, sort, reqs, job, mems = real) => {
     ok(await page.locator('[data-budget]').first().getAttribute('data-budget-full') === 'true', '4 / 4 滿');
     await settle(page);
     const req4 = [{ kind: '炎属性物理ダメージ', thr: 0, min: 3 }, { kind: '氷属性物理ダメージ', thr: 0, min: 1 }];
-    ok(await statusScore(page) === expectedTop(393, 'comprehensive', req4, '聖騎士'), `聖騎士 UI 最高分 ${await statusScore(page)} vs ${expectedTop(393, 'comprehensive', req4, '聖騎士')}`);
+    ok(await statusScore(page) === expectedTop(415, 'comprehensive', req4, '聖騎士'), `聖騎士 UI 最高分 ${await statusScore(page)} vs ${expectedTop(415, 'comprehensive', req4, '聖騎士')}`);
     await idle(page);
     await page.screenshot({ path: SHOTS + 'm3_four_slots.png', fullPage: false });
 

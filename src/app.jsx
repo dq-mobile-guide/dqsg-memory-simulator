@@ -13,7 +13,7 @@ import { DICTIONARY, detectInitialLang } from './i18n.js';
 import { buildEffectCatalog, effectFullLabel, effectShortLabel, requirementLabel } from './logic/effect-catalog.js';
 import { elementOfKind } from './logic/effect-kinds.js';
 import { findMatchingEffect, fitRequirementsToSlots } from './logic/effects.js';
-import { DEFAULT_JOB, JOB_CATEGORIES, calculateCostByLevel, isJobAdvanced } from './logic/jobs.js';
+import { DEFAULT_JOB, DEFAULT_LEVEL, JOB_CATEGORIES, calculateCostByLevel, effectiveLevel, isJobAdvanced, levelChoices } from './logic/jobs.js';
 import { computeReference, mainAttackKey } from './logic/reference.js';
 import { STAR_MARK, computeCombinations, getStarSlotIndex, isStarEffect, isStarPriorityMemory } from './logic/solver.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from './react.js';
@@ -116,7 +116,9 @@ export function App() {
 
     const isAdvanced = isJobAdvanced(selectedJob.name);
     const isManual = selectedLevelOption === 'manual';
-    const jobLevel = isManual ? 55 : Number(selectedLevelOption);
+    const jobLevel = effectiveLevel(isManual ? DEFAULT_LEVEL : Number(selectedLevelOption), isAdvanced);
+    // 選單顯示值；selectedLevelOption 保留使用者選的原值（也是寫進本機紀錄與備份的值）
+    const shownLevelOption = isManual ? 'manual' : String(jobLevel);
     const autoCalculatedCost = calculateCostByLevel(jobLevel, isAdvanced);
     const effectiveCostLimit = isManual ? manualCostLimit : autoCalculatedCost;
     const manualCostInvalid = manualCostText === '' || Number(manualCostText) < 1;
@@ -520,7 +522,7 @@ export function App() {
     const handleReset = () => {
         setSelectedJob(defaultJob);
         setSortBy(defaultJob.recommendedSort);
-        setSelectedLevelOption('55');
+        setSelectedLevelOption(String(DEFAULT_LEVEL));
         setManualCostLimit(255);
         setManualCostText('255');
         setRequirements([]);
@@ -559,7 +561,9 @@ export function App() {
         if (data.owned) { const map = resolveOwnedQty(data.owned, memoriesDatabase); parts.push(t('backupSumOwned', map.size, totalQty(map))); }
         if (data.excluded) parts.push(t('backupSumExcluded', resolveExcluded(data.excluded, memoriesDatabase).length));
         if (data.job) parts.push(t('backupSumJob', t(data.job)));
-        if (data.level) parts.push(data.level === 'manual' ? t('backupSumCost', data.manualCost) : t('backupSumLevel', data.level));
+        // 摘要寫匯入後畫面會顯示的等級（基本職最高 55）
+        if (data.level) parts.push(data.level === 'manual' ? t('backupSumCost', data.manualCost)
+            : t('backupSumLevel', effectiveLevel(Number(data.level), isJobAdvanced(data.job || selectedJob.name))));
         return t('backupSumPrefix') + parts.join(' · ');
     };
     // 匯入：有讀到的項目取代目前的（備份裡沒有的項目維持原樣）
@@ -1061,7 +1065,7 @@ export function App() {
                         if (barPop === 'job') return (
                             <BarPopover {...common} theme="neutral" title={t('barPopJob')}>
                                 <JobCostPop t={t} selectedJob={selectedJob} onSelectJob={handleJobSelect}
-                                    isAdvanced={isAdvanced} isManual={isManual} levelOption={selectedLevelOption} setLevelOption={setSelectedLevelOption}
+                                    isAdvanced={isAdvanced} isManual={isManual} levelOption={shownLevelOption} setLevelOption={setSelectedLevelOption}
                                     manualCostText={manualCostText} onManualChange={handleManualCostChange} onManualBlur={handleManualCostBlur} manualInvalid={manualCostInvalid} />
                             </BarPopover>
                         );
@@ -1221,12 +1225,12 @@ export function App() {
                     <div className="relative">
                         <select
                         id="cost-level"
-                        value={selectedLevelOption}
+                        value={shownLevelOption}
                         onChange={(e) => setSelectedLevelOption(e.target.value)}
                         className={selectCls}
                         >
                         <option value="manual">{t('manualCost')}</option>
-                        {Array.from({ length: 55 }, (_, i) => 55 - i).map(lv => {
+                        {levelChoices(isAdvanced).map(lv => {
                             const calculatedCost = calculateCostByLevel(lv, isAdvanced);
                             return (
                             <option key={lv} value={lv}>

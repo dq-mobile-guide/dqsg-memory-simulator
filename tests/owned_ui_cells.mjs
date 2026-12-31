@@ -610,7 +610,7 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
     await settle(page, 600);
     const o2 = await store(page, OWNED_KEY); const s2 = await store(page, SET_KEY);
     ok(o2 && o2.items.length === 0 && o2.answered === false, `${tag}：持有紀錄清空（重新載入後只剩預設）`);
-    ok(s2 && s2.job === '聖騎士' && s2.level === '55' && s2.excluded.length === 0 && s2.ownedOnly === false, `${tag}：設定回到預設`);
+    ok(s2 && s2.job === '聖騎士' && s2.level === '60' && s2.excluded.length === 0 && s2.ownedOnly === false, `${tag}：設定回到預設`);
     ok(!(await page.evaluate(() => location.hash)), `${tag}：網址的 # 也拿掉`);
     ok((await store(page, UI_KEY)).ownedSeen === false && (await store(page, UI_KEY)).jobPanelSeen === false, `${tag}：兩個 NEW 標示都重置`);
     ok(await store(page, VIEW_KEY) === null, `${tag}：持有頁記住的分頁與排序也清掉`);

@@ -1,5 +1,5 @@
 import { sanitizeNo } from '../logic/csv.js';
-import { DEFAULT_JOB, JOB_CATEGORIES } from '../logic/jobs.js';
+import { DEFAULT_JOB, DEFAULT_LEVEL, JOB_CATEGORIES, MAX_SAVED_LEVEL } from '../logic/jobs.js';
 
 // === 本機紀錄：職業、等級、排除記憶體，以及設定頁裡的開關（僅限持有、忽略排除清單） ===
 // 其他設定（排序、特殊效果條件、顯示方式…）每次開啟網頁都用預設值。
@@ -28,7 +28,7 @@ export const resolveExcluded = (entries, db) => {
 
 // 讀取並逐項驗證；任何一項不合法就只有那一項回到預設值（localStorage 可能被停用、被改壞或來自舊版）
 const loadSavedSettings = () => {
-    const out = { job: DEFAULT_JOB, level: '55', manualCost: 255, excluded: [], ownedOnly: false, ignoreExcluded: false };
+    const out = { job: DEFAULT_JOB, level: String(DEFAULT_LEVEL), manualCost: 255, excluded: [], ownedOnly: false, ignoreExcluded: false };
     try {
         const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY));
         if (!raw || typeof raw !== 'object') return out;
@@ -41,7 +41,7 @@ const loadSavedSettings = () => {
             }
         } else if ((typeof raw.level === 'string' || typeof raw.level === 'number') && /^\d{1,2}$/.test(String(raw.level))) {
             const lv = Number(raw.level);
-            if (lv >= 1 && lv <= 55) out.level = String(lv);
+            if (lv >= 1 && lv <= MAX_SAVED_LEVEL) out.level = String(lv);
         }
         out.ownedOnly = raw.ownedOnly === true;
         out.ignoreExcluded = raw.ignoreExcluded === true;

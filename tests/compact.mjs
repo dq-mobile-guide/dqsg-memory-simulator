@@ -320,7 +320,7 @@ for (const [vw, job] of [[360, '戰士'], [390, '聖騎士']]) { // 聖騎士是
 for (const vw of [390, 1280]) {
     const { page } = await newPage({ width: vw, height: 844 });
     const head = await page.locator('[data-ref-chip="job"]').innerText();
-    ok(/聖騎士 · Cost 393/.test(head), `${vw}px：預設職業應是聖騎士（Cost 393），實際 ${head}`);
+    ok(/聖騎士 · Cost 415/.test(head), `${vw}px：預設職業應是聖騎士（Cost 415），實際 ${head}`);
     ok(await page.locator('article').first().locator('[data-portrait-slot]').count() === 4, `${vw}px：預設為 4 格`);
     if (vw < 1024) { await toggleConditions(page); await idle(page); }
     ok(await page.getByRole('button', { name: '聖騎士', exact: true }).evaluate(el => el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true' || /bg-(blue|indigo|slate)-[6-9]00/.test(el.className)), `${vw}px：聖騎士按鈕應是選取狀態`);
@@ -627,7 +627,7 @@ for (const vw of [390, 1280]) {
         const b = await excludeByPortrait(page, 0, 1);
         const pageFirst = await page.locator('article').nth(0).locator('button[data-portrait-exclude]').evaluateAll(els => els.map(e => e.dataset.portraitExclude));
         const { memories } = realMemories();
-        const exp = L.computeCombinations(memories.filter(m => ![a.id, b.id].includes(String(m.id))), 393, 'comprehensive', [], slotsOf('聖騎士'), '聖騎士');
+        const exp = L.computeCombinations(memories.filter(m => ![a.id, b.id].includes(String(m.id))), 415, 'comprehensive', [], slotsOf('聖騎士'), '聖騎士');
         const expIds = exp[0].placement.filter(Boolean).map(sl => String(sl.memory.id));
         ok(JSON.stringify(expIds) === JSON.stringify(pageFirst.map(String)), `排除後 #1 應與 solver 一致 ${expIds} vs ${pageFirst}`);
         await page.context().close();

@@ -123,6 +123,12 @@ const byName = (n) => db.find(m => m.jpName === n);
     ok(r.ok && r.data.job === '賢者' && r.data.level === '40' && r.data.manualCost === undefined, '職業與等級還原');
     ok(r.ok && sameEntries(r.data.owned, owned) && r.data.excluded.length === 2 && r.data.excluded[0].name === db[5].jpName, '持有與排除還原');
 
+    // 等級：上級職到 60、基本職到 55；備份與紀錄收 1～60
+    ok([56, 57, 58, 59, 60].map(lv => L.calculateCostByLevel(lv, true)).join() === '397,402,406,411,415', 'Lv56～60 的上級職 Cost');
+    ok(L.calculateCostByLevel(55, true) === 393 && L.calculateCostByLevel(60, false) === 280 && L.calculateCostByLevel(61, true) === 415, '超過上限按上限算');
+    const levelOf = (level) => parseBackup(buildBackup({ job: '聖騎士', level, excluded: [], owned: [] })).data.level;
+    ok(levelOf('58') === '58' && levelOf('60') === '60' && levelOf('61') === undefined, '備份的等級 58、60 保留，61 不收');
+
     const manual = parseBackup(buildBackup({ job: '戰士', level: 'manual', manualCost: 321, excluded: [], owned: [] }));
     ok(manual.ok && manual.data.level === 'manual' && manual.data.manualCost === 321 && manual.data.owned.length === 0, '自訂 Cost 還原');
 

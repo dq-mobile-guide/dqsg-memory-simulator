@@ -1,5 +1,5 @@
 import { sanitizeNo } from '../logic/csv.js';
-import { JOB_CATEGORIES } from '../logic/jobs.js';
+import { JOB_CATEGORIES, MAX_SAVED_LEVEL } from '../logic/jobs.js';
 import { cleanOwnedList } from './owned.js';
 
 // === 備份：持有記憶體、排除清單、職業、等級 ===
@@ -48,7 +48,7 @@ export const parseBackup = (text) => {
         if (Number.isInteger(obj.manualCost) && obj.manualCost >= 1 && obj.manualCost <= 999) { data.level = 'manual'; data.manualCost = obj.manualCost; }
     } else if ((typeof obj.level === 'string' || typeof obj.level === 'number') && /^\d{1,2}$/.test(String(obj.level))) {
         const lv = Number(obj.level);
-        if (lv >= 1 && lv <= 55) data.level = String(lv);
+        if (lv >= 1 && lv <= MAX_SAVED_LEVEL) data.level = String(lv);
     }
     if (Array.isArray(obj.owned)) data.owned = cleanOwnedList(obj.owned.map(toEntry));
     if (Array.isArray(obj.excluded)) {

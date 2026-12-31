@@ -1,4 +1,4 @@
-import { calculateCostByLevel, JOB_CATEGORIES, SORT_OPTIONS } from '../logic/jobs.js';
+import { calculateCostByLevel, JOB_CATEGORIES, levelChoices, SORT_OPTIONS } from '../logic/jobs.js';
 import { useEffect, useRef, useState } from '../react.js';
 import { FOCUS_RING, POP_THEMES } from './common.js';
 import { ElementIcon } from './element-icon.jsx';
@@ -88,7 +88,7 @@ export const JobCostPop = ({ t, selectedJob, onSelectJob, isAdvanced, isManual, 
                 <select id="pop-cost-level" value={levelOption} onChange={(e) => setLevelOption(e.target.value)}
                     className="w-full pl-3 pr-10 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-hidden transition-all font-semibold text-base bg-white appearance-none cursor-pointer">
                     <option value="manual">{t('manualCost')}</option>
-                    {Array.from({ length: 55 }, (_, i) => 55 - i).map(lv => (
+                    {levelChoices(isAdvanced).map(lv => (
                         <option key={lv} value={lv}>Lv {lv} : {t('costWord')} {calculateCostByLevel(lv, isAdvanced)}</option>
                     ))}
                 </select>

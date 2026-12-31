@@ -29,8 +29,23 @@ export const SORT_OPTIONS = [
     { value: 'heal' }, { value: 'def' }, { value: 'mdef' }, { value: 'dex' }, { value: 'hp' }
 ];
 
+// 等級上限依職業類別：上級職開放到 60、基本職維持 55（使用者 2026-12-31）
+export const maxLevelOf = (isAdvanced) => isAdvanced ? 60 : 55;
+
+// 本機紀錄與備份接受的最高等級（不分職業）
+export const MAX_SAVED_LEVEL = maxLevelOf(true);
+
+// 沒有本機紀錄、或按重置設定時的等級
+export const DEFAULT_LEVEL = 60;
+
+// 畫面與計算實際用的等級。存下來的值不跟著改，上級職選的 56～60 切到基本職再切回來才不會遺失
+export const effectiveLevel = (level, isAdvanced) => Math.max(1, Math.min(maxLevelOf(isAdvanced), level));
+
+// 選單用：由高到低
+export const levelChoices = (isAdvanced) => Array.from({ length: maxLevelOf(isAdvanced) }, (_, i) => maxLevelOf(isAdvanced) - i);
+
 export const calculateCostByLevel = (level, isAdvanced) => {
-    const lv = Math.max(1, Math.min(55, level));
+    const lv = effectiveLevel(level, isAdvanced);
     if (!isAdvanced) return lv * 5 + 5;
     const diff = lv - 1;
     const pairs = Math.floor(diff / 2);

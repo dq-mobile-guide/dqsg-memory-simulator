@@ -71,10 +71,10 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
     const { page, errors } = await newPage({ width: vw, height: vh });
     await openSettings(page, vw);
     ok(await jobSelected(page, '聖騎士') === 'true', `${tag}：預設職業聖騎士`);
-    ok(await levelValue(page) === '55', `${tag}：預設等級 55`);
+    ok(await levelValue(page) === '60', `${tag}：預設等級 60`);
     ok(await chipText(page) === null, `${tag}：沒有排除標籤`);
     const s = await stored(page);
-    ok(s && s.v === 1 && s.job === '聖騎士' && s.level === '55' && Array.isArray(s.excluded) && s.excluded.length === 0, `${tag}：載入後會寫入預設紀錄 ${JSON.stringify(s)}`);
+    ok(s && s.v === 1 && s.job === '聖騎士' && s.level === '60' && Array.isArray(s.excluded) && s.excluded.length === 0, `${tag}：載入後會寫入預設紀錄 ${JSON.stringify(s)}`);
     ok(!('manualCost' in s), `${tag}：非手動時不存手動 Cost`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
@@ -141,7 +141,7 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
     const ids = await page.evaluate(() => Array.from(document.querySelectorAll('article button[data-portrait-exclude]')).map(x => Number(x.dataset.portraitExclude)));
     ok(!ids.includes(a.id) && !ids.includes(b.id), `C：還原後結果中不應出現被排除的 ${a.id}、${b.id}`);
     // 與直接以引擎計算（排除這兩張）的第一名一致
-    const topIds = topIdsOf(real.filter(m => m.id !== a.id && m.id !== b.id), '聖騎士', 55);
+    const topIds = topIdsOf(real.filter(m => m.id !== a.id && m.id !== b.id), '聖騎士', 60);
     const firstCard = await firstCardIds(page);
     ok(JSON.stringify(firstCard) === JSON.stringify(topIds), `C：還原後 #1 與引擎一致 ${firstCard} vs ${topIds}`);
     // 忽略排除是設定頁裡的開關，會被記住（避免每次開啟都像設定被重置）
@@ -183,7 +183,7 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
     await page.context().close();
 }
 
-// ======================== D. 手動 Cost：記下數值；壞掉的手動值回到 55 ========================
+// ======================== D. 手動 Cost：記下數值；壞掉的手動值回到預設 60 ========================
 {
     const { page, errors } = await newPage({ width: 1280, height: 900 });
     await page.locator('#cost-level').selectOption('manual');
@@ -197,12 +197,12 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
     await page.locator('#cost-level').selectOption('30');
     await settle(page);
     ok(!('manualCost' in (await stored(page))), 'D：改回自動等級後紀錄不含手動 Cost');
-    // 手動但沒有合法數值 → 等級回 55
+    // 手動但沒有合法數值 → 等級回預設（用上級職才分得出 60 與 55）
     for (const bad of [{ level: 'manual' }, { level: 'manual', manualCost: 0 }, { level: 'manual', manualCost: 1000 }, { level: 'manual', manualCost: '180' }, { level: 'manual', manualCost: 12.5 }]) {
-        await setStored(page, { v: 1, job: '戰士', ...bad, excluded: [] });
+        await setStored(page, { v: 1, job: '聖騎士', ...bad, excluded: [] });
         await reload(page);
-        ok(await levelValue(page) === '55', `D：壞手動值 ${JSON.stringify(bad)} 應回到 55，實際 ${await levelValue(page)}`);
-        ok(await jobSelected(page, '戰士') === 'true', `D：壞等級不影響職業 ${JSON.stringify(bad)}`);
+        ok(await levelValue(page) === '60', `D：壞手動值 ${JSON.stringify(bad)} 應回到 60，實際 ${await levelValue(page)}`);
+        ok(await jobSelected(page, '聖騎士') === 'true', `D：壞等級不影響職業 ${JSON.stringify(bad)}`);
     }
     ok(errors.length === 0, `D：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
@@ -212,19 +212,19 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
 {
     const { page, errors } = await newPage({ width: 1280, height: 900 });
     const cases = [
-        ['不是 JSON', '{not json', '聖騎士', '55', null],
-        ['null', 'null', '聖騎士', '55', null],
-        ['陣列', '[1,2,3]', '聖騎士', '55', null],
-        ['數字', '42', '聖騎士', '55', null],
-        ['空物件', '{}', '聖騎士', '55', null],
+        ['不是 JSON', '{not json', '聖騎士', '60', null],
+        ['null', 'null', '聖騎士', '60', null],
+        ['陣列', '[1,2,3]', '聖騎士', '60', null],
+        ['數字', '42', '聖騎士', '60', null],
+        ['空物件', '{}', '聖騎士', '60', null],
         ['未知職業', { job: '不存在的職業', level: '30', excluded: [] }, '聖騎士', '30', null],
         ['職業不是字串', { job: 123, level: '30', excluded: [] }, '聖騎士', '30', null],
-        ['等級超出範圍 56', { job: '戰士', level: '56', excluded: [] }, '戰士', '55', null],
-        ['等級 0', { job: '戰士', level: '0', excluded: [] }, '戰士', '55', null],
-        ['等級負數', { job: '戰士', level: '-5', excluded: [] }, '戰士', '55', null],
-        ['等級非數字', { job: '戰士', level: 'abc', excluded: [] }, '戰士', '55', null],
-        ['等級小數', { job: '戰士', level: '30.5', excluded: [] }, '戰士', '55', null],
-        ['等級前導零', { job: '戰士', level: '030', excluded: [] }, '戰士', '55', null],
+        ['等級超出範圍 61', { job: '聖騎士', level: '61', excluded: [] }, '聖騎士', '60', null],
+        ['等級 0', { job: '聖騎士', level: '0', excluded: [] }, '聖騎士', '60', null],
+        ['等級負數', { job: '聖騎士', level: '-5', excluded: [] }, '聖騎士', '60', null],
+        ['等級非數字', { job: '聖騎士', level: 'abc', excluded: [] }, '聖騎士', '60', null],
+        ['等級小數', { job: '聖騎士', level: '30.5', excluded: [] }, '聖騎士', '60', null],
+        ['等級前導零', { job: '聖騎士', level: '030', excluded: [] }, '聖騎士', '60', null],
         ['等級為數字型', { job: '戰士', level: 30, excluded: [] }, '戰士', '30', null],
         ['排除不是陣列', { job: '戰士', level: '30', excluded: 'x' }, '戰士', '30', null],
         ['排除項目壞掉', { job: '戰士', level: '30', excluded: [null, 5, 'a', {}, { name: 5 }, { name: '' }, { no: 3 }] }, '戰士', '30', null],
@@ -238,7 +238,7 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
         ok(await chipText(page) === chip, `E ${label}：排除標籤應為 ${chip}，實際 ${await chipText(page)}`);
         ok(await page.locator('article').count() === 10, `E ${label}：仍顯示 10 組結果`);
         const s = await stored(page);
-        ok(s && s.v === 1 && s.excluded.length === 0, `E ${label}：載入後會把紀錄修正成合法內容 ${JSON.stringify(s)}`);
+        ok(s && s.v === 1 && s.level === level && s.excluded.length === 0, `E ${label}：載入後會把紀錄修正成合法內容 ${JSON.stringify(s)}`);
     }
     ok(errors.length === 0, `E：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
@@ -285,7 +285,7 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
     await openSettings(page, 390);
     await page.getByRole('button', { name: '重置設定' }).click();
     await settle(page);
-    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '55', 'G：停用儲存時重置仍可用');
+    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '60', 'G：停用儲存時重置仍可用');
     ok(errors.length === 0, `G：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
@@ -318,12 +318,12 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
     ok(await jobSelected(page, '戰士') === 'true' && await chipText(page) === '排除記憶體 1', `${tag}：先確認有還原`);
     await page.getByRole('button', { name: '重置設定' }).click();
     await settle(page);
-    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '55' && await chipText(page) === null, `${tag}：重置後是預設`);
+    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '60' && await chipText(page) === null, `${tag}：重置後是預設`);
     const s = await stored(page);
-    ok(!s || (s.job === '聖騎士' && s.level === '55' && s.excluded.length === 0 && !('manualCost' in s)), `${tag}：紀錄被預設值覆蓋或清除 ${JSON.stringify(s)}`);
+    ok(!s || (s.job === '聖騎士' && s.level === '60' && s.excluded.length === 0 && !('manualCost' in s)), `${tag}：紀錄被預設值覆蓋或清除 ${JSON.stringify(s)}`);
     await reload(page);
     await openSettings(page, vw);
-    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '55' && await chipText(page) === null, `${tag}：重新載入後仍是預設`);
+    ok(await jobSelected(page, '聖騎士') === 'true' && await levelValue(page) === '60' && await chipText(page) === null, `${tag}：重新載入後仍是預設`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
@@ -356,7 +356,7 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
         ok(!ids.includes(a.id + 1) && !ids.includes(b.id + 1), 'I1：新 id（+1）的那兩張不在結果中');
         // 位移後 #1 要等於「以新資料、依名稱排除那兩張」的引擎結果；若誤用舊 id 排除，會排到別的記憶體而對不上
         const dbShift = L.buildMemoriesFromCSV(L.parseCSV(shifted)).memories;
-        const wantNames = topIdsOf(dbShift.filter(m => !oldNames.includes(m.jpName)), '聖騎士', 55).map(id => dbShift.find(m => m.id === id).jpName);
+        const wantNames = topIdsOf(dbShift.filter(m => !oldNames.includes(m.jpName)), '聖騎士', 60).map(id => dbShift.find(m => m.id === id).jpName);
         const gotNames = (await firstCardIds(page)).map(id => dbShift.find(m => m.id === id).jpName);
         ok(JSON.stringify(gotNames) === JSON.stringify(wantNames), `I1：位移後 #1 與引擎一致 ${gotNames} vs ${wantNames}`);
         const s = await stored(page);
@@ -439,6 +439,57 @@ for (const [vw, vh, locale, text] of [[320, 700, 'zh-TW', '記在這台裝置'],
     const nb = await note.boundingBox();
     ok(nb && nb.x >= 0 && nb.x + nb.width <= vw + 1, `${tag}：說明沒有超出畫面`);
     ok(await noOverflow(page), `${tag}：不應橫向捲動`);
+    ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
+    await page.context().close();
+}
+
+// ======================== K. 等級上限依職業：上級職 60、基本職 55；切換職業不丟掉選的等級 ========================
+for (const [vw, vh] of [[390, 844], [1280, 900]]) {
+    const tag = `K 等級上限 ${vw}px`;
+    const { page, errors } = await newPage({ width: vw, height: vh });
+    await setStored(page, { v: 1, job: '聖騎士', level: '58', excluded: [] });
+    await reload(page);
+    const maxOption = () => page.locator('#cost-level option').nth(1).getAttribute('value');
+    const chip = async () => (await resultJob(page)).trim();
+    ok((await chip()).includes('Cost 406'), `${tag}：Lv58 聖騎士應是 Cost 406，實際 ${await chip()}`);
+    // 手機寬度再查條件列的小視窗（與設定面板是兩個選單）
+    await page.locator('[data-ref-chip="job"]').click();
+    ok(await page.locator('#pop-cost-level').inputValue() === '58' && await page.locator('#pop-cost-level option').count() === 61, `${tag}：小視窗上級職可選到 60`);
+    await page.keyboard.press('Escape');
+    await openSettings(page, vw);
+    ok(await levelValue(page) === '58' && await maxOption() === '60', `${tag}：上級職上限 60`);
+    await clickJob(page, '戰士');
+    await settle(page);
+    ok(await levelValue(page) === '55' && await maxOption() === '55', `${tag}：基本職以 55 顯示、選單到 55，實際 ${await levelValue(page)}`);
+    ok((await chip()).includes('Cost 280'), `${tag}：基本職以 Lv55 計算，實際 ${await chip()}`);
+    ok((await stored(page)).level === '58', `${tag}：紀錄仍是 58`);
+    await reload(page);
+    await openSettings(page, vw);
+    ok(await levelValue(page) === '55' && (await stored(page)).level === '58', `${tag}：在基本職重新載入後紀錄仍是 58`);
+    await closeSettings(page, vw);
+    // 匯出備份保留原值
+    const nav = async (name) => { await page.locator(`[data-nav="${name}"]:visible`).click(); await idle(page); };
+    await nav('settings');
+    await page.locator('[data-settings-export="true"]').click();
+    const text = await page.locator('[data-backup-text]').inputValue();
+    ok(JSON.parse(text).level === '58', `${tag}：備份保留 58，實際 ${JSON.parse(text).level}`);
+    await page.keyboard.press('Escape');
+    await nav('compose');
+    await openSettings(page, vw);
+    await clickJob(page, '聖騎士');
+    ok(await levelValue(page) === '58', `${tag}：切回上級職還原 58`);
+    await page.locator('#cost-level').selectOption('30');
+    await closeSettings(page, vw);
+    // 匯入：摘要寫匯入後實際顯示的等級（備份是基本職）
+    await nav('settings');
+    await page.locator('[data-settings-import="true"]').click();
+    await page.locator('[data-backup-text]').fill(text);
+    const summary = await page.locator('[data-backup-summary]').innerText();
+    ok(summary.includes('Lv 55'), `${tag}：基本職備份的摘要寫 Lv 55，實際 ${summary}`);
+    await page.locator('[data-backup-apply]').click();
+    await idle(page);
+    const after = await stored(page);
+    ok(after.level === '58' && after.job === '戰士', `${tag}：匯入後 58 沒有遺失 ${JSON.stringify(after)}`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }

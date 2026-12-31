@@ -50,7 +50,7 @@ export const cardIds = (page, i = 0) => page.locator('article').nth(i).locator('
 export const SYS_ZH = { 'スライム系': '史萊姆系', 'あくま系': '惡魔系', 'ゾンビ系': '殭屍系', 'むし系': '蟲系', 'けもの系': '獸系', 'みず系': '水系', 'エレメント系': '元素系', 'マシン系': '機械系', 'ドラゴン系': '龍系', '鳥系': '鳥系', '怪人系': '怪人系', '物質系': '物質系', '植物系': '植物系', '???系': '???系' };
 export const RAR_ZH = { 'よくみかける': '常見', 'めずらしい': '稀有', '超めずらしい': '超稀有' };
 export const job = L.JOB_CATEGORIES.flatMap(c => c.jobs).find(j => j.name === '聖騎士');
-export const topIds = (db) => L.computeCombinations(db, 393, 'comprehensive', [], job.slots, '聖騎士')[0].placement.filter(Boolean).map(s => s.memory.id).sort((a, b) => a - b);
+export const topIds = (db) => L.computeCombinations(db, 415, 'comprehensive', [], job.slots, '聖騎士')[0].placement.filter(Boolean).map(s => s.memory.id).sort((a, b) => a - b);
 export const sorted = (a) => [...a].sort((x, y) => x - y);
 export const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 

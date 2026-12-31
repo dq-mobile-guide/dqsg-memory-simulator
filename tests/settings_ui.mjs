@@ -25,18 +25,18 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [1280, 900, 'zh-TW'], [390,
     const { page, errors } = await newPage({ width: vw, height: vh }, { locale });
     await openSettings(page, vw);
     const opts = await page.locator('#cost-level option').allInnerTexts();
-    ok(opts.length === 56, `${tag}：共 56 個選項（自行輸入 + Lv55~1），實際 ${opts.length}`);
+    ok(opts.length === 61, `${tag}：上級職共 61 個選項（自行輸入 + Lv60~1），實際 ${opts.length}`);
     ok(opts.every(o => !/依等級|レベルで計算/.test(o)), `${tag}：選項不應再有「依等級計算」字樣 ${opts.slice(0, 3)}`);
     const word = ja ? 'コスト' : 'Cost';
     const re = new RegExp(`^Lv \\d+ : ${word} \\d+$`);
     const autos = opts.slice(1).map(o => o.trim());
     ok(autos.every(o => re.test(o)), `${tag}：自動選項格式為「Lv N : ${word} M」 ${autos.filter(o => !re.test(o)).slice(0, 3)}`);
-    ok(autos[0] === `Lv 55 : ${word} ${costFor('聖騎士', 55)}` && autos[54] === `Lv 1 : ${word} ${costFor('聖騎士', 1)}`, `${tag}：第一個與最後一個 ${autos[0]} / ${autos[54]}`);
+    ok(autos[0] === `Lv 60 : ${word} 415` && autos[59] === `Lv 1 : ${word} ${costFor('聖騎士', 1)}`, `${tag}：第一個與最後一個 ${autos[0]} / ${autos[59]}`);
     ok(/自行輸入|直接入力/.test(opts[0]), `${tag}：第一個仍是自行輸入 ${opts[0]}`);
     // 換成基本職，Cost 數值跟著變，文字格式不變
     await clickJob(page, ja ? '戦士' : '戰士');
     const opts2 = (await page.locator('#cost-level option').allInnerTexts()).slice(1).map(o => o.trim());
-    ok(opts2[0] === `Lv 55 : ${word} ${costFor('戰士', 55)}` && opts2.every(o => re.test(o)), `${tag}：基本職選項 ${opts2[0]}`);
+    ok(opts2.length === 55 && opts2[0] === `Lv 55 : ${word} ${costFor('戰士', 55)}` && opts2.every(o => re.test(o)), `${tag}：基本職選項 ${opts2[0]}`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
@@ -83,7 +83,7 @@ for (const [vw, vh, locale] of [[320, 700, 'zh-TW'], [360, 800, 'zh-TW'], [390, 
     const jobName = (n) => ja ? JA[n] : n;
     const chipName = (n) => ja ? (JA_SHORT[n] || JA[n]) : n;
     await page.waitForSelector('[data-ref-bar]');
-    ok(await jobChipText(page) === `${chipName('聖騎士')} · ${costWord} ${costFor('聖騎士', 55)}`, `${tag}：預設的職業膠囊「${await jobChipText(page)}」`);
+    ok(await jobChipText(page) === `${chipName('聖騎士')} · ${costWord} ${costFor('聖騎士', 60)}`, `${tag}：預設的職業膠囊「${await jobChipText(page)}」`);
     ok(await page.locator('button[aria-controls="settings-panel"]').count() === 0, `${tag}：舊的「修改條件」摘要列已移除`);
     const btn = page.locator('[data-open-conditions]');
     ok(await btn.count() === 1, `${tag}：凍結列有一顆條件鈕`);
