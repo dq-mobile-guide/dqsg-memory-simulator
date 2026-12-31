@@ -490,6 +490,16 @@ for (const [vw, vh] of [[390, 844], [1280, 900]]) {
     await idle(page);
     const after = await stored(page);
     ok(after.level === '58' && after.job === '戰士', `${tag}：匯入後 58 沒有遺失 ${JSON.stringify(after)}`);
+    // 已存的 55 不會被新的預設值 60 蓋掉
+    await setStored(page, { v: 1, job: '聖騎士', level: '55', excluded: [] });
+    await reload(page);
+    ok((await chip()).includes('Cost 393') && (await stored(page)).level === '55', `${tag}：存的 55 仍是 55，實際 ${await chip()}`);
+    // 基本職的小視窗上限也是 55
+    await setStored(page, { v: 1, job: '戰士', level: '58', excluded: [] });
+    await reload(page);
+    await page.locator('[data-ref-chip="job"]').click();
+    ok(await page.locator('#pop-cost-level').inputValue() === '55' && await page.locator('#pop-cost-level option').count() === 56, `${tag}：小視窗基本職上限 55`);
+    await page.keyboard.press('Escape');
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
