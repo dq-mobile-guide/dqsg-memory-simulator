@@ -339,6 +339,36 @@ for (const [vw, vh, locale, dark] of [[390, 844, 'zh-TW', false], [390, 844, 'ja
     await page.context().close();
 }
 
+// 深色模式的淡化幣仍要看得出是哪一色（曾經黃變藍綠、紅變紫）：色相與實心色相差 35 度以內
+{
+    const tag = 'H 淡化幣色相 深色';
+    const { page, errors } = await open({ width: 390, height: 844 }, { mode: 'tree', dark: true });
+    const hues = await page.evaluate(() => {
+        const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const hue = (css) => {
+            cv.fillStyle = css; cv.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...cv.getImageData(0, 0, 1, 1).data].map(v => v / 255);
+            const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+            const h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            return Math.round((h * 60 + 360) % 360);
+        };
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.querySelector('[data-jobpanel-tree] svg');
+        return ['黃色', '綠色', '紅色', '藍色', '紫色'].map(color => {
+            const g = document.createElementNS(NS, 'g'); g.dataset.jptColor = color;
+            const solid = document.createElementNS(NS, 'circle'); solid.setAttribute('class', 'jpt-coin-on');
+            const off = document.createElementNS(NS, 'circle'); off.setAttribute('class', 'jpt-coin-off');
+            g.append(solid, off); svg.append(g);
+            const a = hue(getComputedStyle(solid).fill), b = hue(getComputedStyle(off).fill);
+            g.remove();
+            return { color, diff: Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) };
+        });
+    });
+    ok(hues.every(x => x.diff <= 35), `${tag}：五色淡化幣和實心幣同色系 ${JSON.stringify(hues)}`);
+    ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
+    await page.context().close();
+}
+
 // ======================== I. 點底部卡外面收起（使用者 12-20：原本只有 ✕／Esc 能關） ========================
 // 一般的點按（滑鼠、手指）落在空白處才收起；卡片本身、按鈕與連結、幣、視窗／小面板的背景、職業選單、拖曳、右鍵都不收。
 // 手指用 CDP 的 Input.dispatchTouchEvent（真的觸控事件，會產生 pointerType=touch 的 pointer 事件與捲動手勢）。

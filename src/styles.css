@@ -187,8 +187,9 @@ body { padding-left: var(--safe-l); padding-right: var(--safe-r); }
 [data-jpt-color="紫色"] { --f: var(--color-purple-500); --e: oklch(49.6% .265 301.924); --t: #fff; }
 .jpt-coin-on { fill: var(--f); stroke: var(--e); }
 /* 放了記憶體的幣：格子色淡底板＋格子色實線邊（頭像與章是疊在上面的 HTML，見 job-panel-marks.jsx） */
-.jpt-coin-fill { fill: color-mix(in oklch, var(--f) 22%, var(--color-white)); stroke: var(--e); }
-.jpt-coin-off { fill: color-mix(in oklch, var(--f) 36%, var(--color-white)); stroke: color-mix(in oklch, var(--e) 88%, var(--color-white)); stroke-dasharray: 26 18; }
+/* 混色用 oklab：深色模式的 --color-white 是深藍，oklch 會連色相一起內插（黃變藍綠、紅變紫），看成別種格子顏色（使用者 2027-01-01） */
+.jpt-coin-fill { fill: color-mix(in oklab, var(--f) 22%, var(--color-white)); stroke: var(--e); }
+.jpt-coin-off { fill: color-mix(in oklab, var(--f) 36%, var(--color-white)); stroke: color-mix(in oklab, var(--e) 88%, var(--color-white)); stroke-dasharray: 26 18; }
 .jpt-num { font-weight: 800; text-anchor: middle; fill: var(--t, var(--color-ink)); }
 .jpt-num-off { fill: var(--color-slate-700); }
 .jpt-den { font-weight: 700; opacity: .85; }
