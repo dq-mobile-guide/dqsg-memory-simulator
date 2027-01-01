@@ -836,6 +836,25 @@ const ownedItem = (m, qty = 1) => ({ no: m.no, name: m.jpName, qty });
     }
 }
 
+// Lv58 新增面板11 之前存滿 10 格的配置：四個上級職都要提示「可多填 1 格」（含新格記憶體本來就符合別格的聖騎士、遊俠）
+for (const job of ['聖騎士', '賢者', '遊俠', '戰鬥大師']) {
+    const tag = `E1d 舊 10 格配置 ${job}`;
+    const d = jobPanelByName(job); const Tt = T('zh-TW');
+    const before = { ...d, panels: d.panels.filter(p => p.no !== 11) };
+    const all = new Map(real.map(m => [m.id, 1]));
+    const old = autoFill(before, real, { qtyById: all });
+    const plan = refillPlan(d, real, { qtyById: all, placement: old.placement, locked: [] });
+    ok(plan.gain === 1 && COUNT(old.placement) === plan.result.filled - 1, `${tag}：前提：舊配置 ${COUNT(old.placement)} 格、加上面板11 可多填 ${plan.gain} 格`);
+    const { page, errors } = await openFill({ width: 390, height: 844 }, { job, entries: entriesOf(old.placement), ack: ownedSignature(before, real, all) });
+    await setOwned(page, real.map(m => ownedItem(m)));
+    await reload(page);
+    const n = await noticeInfo(page);
+    ok(n.kind === 'more' && n.title === Tt('fillNoticeMoreTitle', 1), `${tag}：出現可多填提示卡（${n.kind} ${n.title}）`);
+    ok((await rowAuto(page)).gain === '+1', `${tag}：控制列的自動填滿帶「+1」`);
+    ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
+    await page.context().close();
+}
+
 // ======================== E2. 壞資料與存檔失敗：不丟例外、頁面照常 ========================
 {
     const job = '聖騎士'; const Tt = T('zh-TW'); const short = SHORT['zh-TW'];

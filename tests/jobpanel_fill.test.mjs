@@ -564,6 +564,12 @@ const e0 = J(emptyFillState());
     ok(sig === ownedSignature(job, db, new Map([...qty, [freeNoFit.id, 1]])), '多持有一隻完全不符合此職業的：簽章不變（別職業用的記憶體增減不吵這個職業）');
     const less = new Map(qty); less.delete(ownedFit.id);
     ok(sig !== ownedSignature(job, db, less), '少持有一隻符合此職業的：簽章變');
+    // Lv58 新增的面板11：持有名單一樣，多了這一格簽章也要變（舊的 10 格配置才會提示）
+    const all = new Map(db.map(m => [m.id, 1]));
+    const before = { ...job, panels: job.panels.filter(p => p.no !== 11) };
+    ok(ownedSignature(before, db, all) !== ownedSignature(job, db, all) && ownedSignature(before, db, all).split('-')[0] === ownedSignature(job, db, all).split('-')[0], '上級職多了面板11：持有名單相同，簽章仍改變');
+    const warrior = JOB_PANEL_JOBS.find(j => j.id === 'warrior');
+    ok(ownedSignature(warrior, db, all) === '31-m18241wwdx', `基本職簽章和加面板11 之前相同（使用者已存的紀錄照舊有效）（${ownedSignature(warrior, db, all)}）`);
     const swapped = new Map(qty); swapped.delete(ownedFit.id); swapped.set(freeFit.id, 1);
     ok(sig !== ownedSignature(job, db, swapped) && ownedSignature(job, db, swapped).split('-')[0] === sig.split('-')[0], '一出一進（隻數相同）：簽章仍然不同（不只是比隻數）');
     ok(sig !== ownedSignature(job, db.map(m => (m.id === ownedFit.id ? { ...m, jpName: m.jpName + '改' } : m)), qty), '持有的那隻改名：簽章變（會重新評估一次，無害）');

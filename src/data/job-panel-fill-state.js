@@ -7,6 +7,7 @@
 //   ack（選填，沒有就不存）：使用者上次「看過」這個職業的持有簽章——按自動填滿／清除／手動改放／「先不用」「知道了」時記下。
 //   頁頂提醒（可多填、持有減少）只在「現在的持有簽章 ≠ ack」時才重新評估，所以自己移除或清除一格不會被誤報成「可再填」。
 //   簽章只算「符合這個職業至少一格、而且持有」的記憶體（以編號＋名稱認，不看試算表列號），別職業用的記憶體增減不會吵到這個職業。
+//   另外算進 Lv58 新增的格（編號 11 起）：新格能放的記憶體可能本來就符合別格，持有名單不變，舊配置就不會提示可多填（使用者 2027-01-01）。
 //   舊資料（沒有 ack）照常載入，版本仍是 1。
 // 讀到的內容可能被改過、來自舊版或根本讀不到：版本不是 1 → 整份丟棄；壞掉的單格只丟那一格；localStorage 讀寫都包 try/catch，頁面照常運作。
 // 對不上的記憶體（被移除、改到認不出來）、持有被拿掉、條件改版不再符合，一律在 reconcileFill 算「失效」，那一格退回數字幣、「已填」跟著減少。
@@ -100,6 +101,8 @@ const hash53 = (str) => {
 
 // 這個職業的持有簽章：符合此職業至少一格、而且持有（張數 > 0）的記憶體，以「編號＋名稱」排序後取雜湊（前面帶隻數）。
 // 與記憶體、格子、持有表的順序無關；張數增減不影響（自動填滿只看有沒有持有）；壞輸入回傳 '0-' 開頭的空集合簽章，不丟例外。
+// 原本就有的格（編號 10 以內）不算進雜湊，所以基本職已存的簽章維持有效。
+const BASE_PANEL_MAX = 10;
 export const ownedSignature = (job, memories, qtyById) => {
     const panels = job && Array.isArray(job.panels) ? job.panels : [];
     const keys = new Set();
@@ -111,7 +114,8 @@ export const ownedSignature = (job, memories, qtyById) => {
         }
     }
     const sorted = [...keys].sort();   // 預設排序＝依 UTF-16 碼位，與語系無關
-    return `${sorted.length}-${hash53(sorted.join('\u0002')).toString(36)}`;
+    const added = panels.map(p => p.no).filter(no => no > BASE_PANEL_MAX).sort((a, b) => a - b).map(no => `\u0003${no}`).join('');
+    return `${sorted.length}-${hash53(sorted.join('\u0002') + added).toString(36)}`;
 };
 
 export const ackOf = (state, jobId) => {
