@@ -12,7 +12,7 @@ import { MemoryPortrait } from './memory-portrait.jsx';
 // === 職業面板：樹狀圖（向量 SVG）===
 // 骨架（節點座標、連線）在 src/data/job-panel-trees.js：基本職五職共用一份、上級職四職共用一份；各格的顏色在 job-panels.js。座標單位是遊戲拼接圖的像素。
 // 畫法（沿用視覺方案 v7 的示意圖）：
-//   - 線與「路徑節點」（能力值圓、六角、強化、獲得、永続）畫成灰階形狀，整體縮到 0.6 倍（形狀保留，記憶體面板才醒目）；不可點。
+//   - 線與「路徑節點」（能力值圓、六角、強化、獲得、永続、抽選）畫成灰階形狀，整體縮到 0.6 倍（形狀保留，記憶體面板才醒目）；不可點。
 //   - 記憶體面板畫成圓幣（外徑 128 單位）：顏色＝格子顏色；幣內一個數字「持有／可放」（持有大、可放小）；持有 0 隻＝淡化＋虛線；
 //     幣下方標籤「記憶體面板N」；選取中的格加墨色外圈（外圈內側留一圈底色，黃色幣上也看得清楚）。
 //
@@ -40,6 +40,8 @@ const glyph = ({ type, x, y }) => {
         case 'obtain_diamond': return (<><polygon className="jpt-node" points={`${x},${y - 92} ${x + 92},${y} ${x},${y + 92} ${x - 92},${y}`} strokeWidth={W} /><path className="jpt-mark" d={`M${x - 24} ${y - 18}h48v20a24 24 0 0 1-48 0z`} strokeWidth="10" /></>);
         case 'permanent': return (<><circle className="jpt-node" cx={x} cy={y} r="64" strokeWidth={W} /><circle className="jpt-mark" cx={x} cy={y} r="34" strokeWidth="10" /></>);
         case 'big_hex': return (<><polygon className="jpt-node" points={hexPoints(x, y, 90)} strokeWidth="14" /><circle className="jpt-mark" cx={x} cy={y} r="30" strokeWidth="10" /></>);
+        // 抽選：遊戲裡是圓框加「？」。和其他路徑節點一樣只畫、不可點（使用者 2026-12-31）
+        case 'lottery': return (<><circle className="jpt-node" cx={x} cy={y} r="80" strokeWidth={W} /><path className="jpt-mark" d={`M${x - 24} ${y - 20}C${x - 24} ${y - 50} ${x + 24} ${y - 50} ${x + 24} ${y - 20}C${x + 24} ${y} ${x} ${y - 2} ${x} ${y + 16}M${x} ${y + 42}v0.1`} strokeWidth="14" /></>);
         default: return null;
     }
 };

@@ -249,7 +249,7 @@ for (const vw of [320, 340, 390, 768, 1280]) {
 }
 
 // ======================== E1. 樹頂配置控制列與「回到頂端」鈕（取代原本的窄螢幕晶片縮寫）========================
-// 「已填 N/10 ›」與「自動填滿」在樹狀白底框內、圖例上方，不在凍結列；凍結列因此 320～390 寬（僅限持有開／關）都是一行
+// 「已填 N/11 ›」與「自動填滿」在樹狀白底框內、圖例上方，不在凍結列；凍結列因此 320～390 寬（僅限持有開／關）都是一行
 for (const [vw, locale, ownedOnly] of [[390, 'zh-TW', true], [390, 'ja-JP', true], [375, 'zh-TW', true], [360, 'ja-JP', true], [340, 'zh-TW', true], [320, 'ja-JP', true], [320, 'zh-TW', false], [768, 'zh-TW', false], [1280, 'ja-JP', false]]) {
     const ja = locale === 'ja-JP';
     const tag = `E1 控制列 ${vw}px ${locale}${ownedOnly ? ' 僅限持有' : ''}`;
@@ -271,8 +271,8 @@ for (const [vw, locale, ownedOnly] of [[390, 'zh-TW', true], [390, 'ja-JP', true
     ok(f.inBar === 0, `${tag}：凍結列裡沒有「已填」晶片與自動填滿鈕`);
     ok(f.rowBeforeLegend && f.row.b <= f.legend.t + 1, `${tag}：控制列在圖例上方`);
     ok(f.rc.l >= f.box.l && f.ra.r <= f.box.r && f.rc.t >= f.box.t && f.ra.b <= f.box.b, `${tag}：兩顆鈕都在白底框內`);
-    ok(f.chipText === (ja ? '配置0/10' : '已填0/10'), `${tag}：晶片文字（${f.chipText}）`);
-    ok(f.chipAcc === (ja ? 'メモリパネルの配置：10枠中0枠を配置済み' : '記憶體面板配置，已填 0 格，共 10 格'), `${tag}：晶片的無障礙名稱（${f.chipAcc}）`);
+    ok(f.chipText === (ja ? '配置0/11' : '已填0/11'), `${tag}：晶片文字（${f.chipText}）`);
+    ok(f.chipAcc === (ja ? 'メモリパネルの配置：11枠中0枠を配置済み' : '記憶體面板配置，已填 0 格，共 11 格'), `${tag}：晶片的無障礙名稱（${f.chipAcc}）`);
     ok(f.autoText.startsWith(ja ? '自動配置' : '自動填滿') && f.autoDisabled === null, `${tag}：自動填滿鈕可用（${f.autoText}）`);
     const gn = f.gain.replace('+', '');
     ok(/^\+\d+$/.test(f.gain) && f.autoAcc === (ja ? `自動配置（あと${gn}枠）` : `自動填滿（可多填 ${gn} 格）`), `${tag}：可多填時尾端是「+N」徽章，完整句在無障礙名稱（${f.gain}／${f.autoAcc}）`);

@@ -137,10 +137,10 @@ const checkSheet = (info, { tag, job, locale, placement, lockedNos = [], gaps })
     const job = '聖騎士'; const d = jobPanelByName(job); const Tt = T('zh-TW'); const short = SHORT['zh-TW'];
     const full = fillOf(job);
     const total = d.panels.length;
-    ok(total === 10 && full.filled > 0 && full.filled < total, `${tag}：測試資料前提：聖騎士 ${total} 格、自動填滿會填 ${full.filled} 格（有填得到、也有缺口）`);
+    ok(total === 11 && full.filled > 0 && full.filled < total, `${tag}：測試資料前提：聖騎士 ${total} 格、自動填滿會填 ${full.filled} 格（有填得到、也有缺口）`);
     const { page, errors } = await openFill({ width: 390, height: 844 }, { job, ack: true });
     let chip = await chipInfo(page);
-    ok(chip.n === 0 && chip.text === '已填 0/10' && chip.label === Tt('fillChipLabel', 0, total) && chip.label === '記憶體面板配置，已填 0 格，共 10 格', `${tag}：沒配置：晶片「${chip.text}」「${chip.label}」`);
+    ok(chip.n === 0 && chip.text === '已填 0/11' && chip.label === Tt('fillChipLabel', 0, total) && chip.label === '記憶體面板配置，已填 0 格，共 11 格', `${tag}：沒配置：晶片「${chip.text}」「${chip.label}」`);
     // 打開：晶片是 aria-haspopup=dialog，視窗是對話框
     ok(await page.locator('[data-jp-fill-chip]').getAttribute('aria-haspopup') === 'dialog', `${tag}：晶片 aria-haspopup=dialog`);
     await openSheet(page);
@@ -149,7 +149,7 @@ const checkSheet = (info, { tag, job, locale, placement, lockedNos = [], gaps })
     const gaps0 = gapsOf(job, {});
     checkSheet(s, { tag: `${tag} 初始`, job, locale: 'zh-TW', placement: {}, gaps: gaps0 });
     ok(s.auto.text === Tt('fillAutoGain', full.filled) && s.auto.text === `自動填滿（可多填 ${full.filled} 格）` && !s.auto.disabled && s.clear.text === '清除' && s.clear.disabled && s.nothing === null, `${tag}：沒配置：主按鈕「${s.auto.text}」可按、清除停用、沒有「沒東西可填」`);
-    ok(s.title === '記憶體面板配置' && s.sub === '聖騎士・已填 0／10' && s.rows.length === 0 && s.gaps.length === 10, `${tag}：標題「${s.title}」副標「${s.sub}」10 列缺口`);
+    ok(s.title === '記憶體面板配置' && s.sub === '聖騎士・已填 0／11' && s.rows.length === 0 && s.gaps.length === 11, `${tag}：標題「${s.title}」副標「${s.sub}」11 列缺口`);
     ok(s.gaps.filter(g => g.kind === 'unplaced').length === full.filled, `${tag}：持有的符合者還沒放的格＝「還沒放（按自動填滿會放進來）」${full.filled} 格`);
     // Esc：關閉、焦點回晶片
     await page.keyboard.press('Escape');
@@ -161,7 +161,7 @@ const checkSheet = (info, { tag, job, locale, placement, lockedNos = [], gaps })
     ok(await sheetGone(page), `${tag}：按「自動填滿」後視窗關閉`);
     await settle(page, 150);
     chip = await chipInfo(page);
-    ok(chip.n === full.filled && chip.text === `已填 ${full.filled}/10` && await chipFocused(page), `${tag}：晶片「${chip.text}」、焦點在晶片`);
+    ok(chip.n === full.filled && chip.text === `已填 ${full.filled}/11` && await chipFocused(page), `${tag}：晶片「${chip.text}」、焦點在晶片`);
     ok(await live(page) === autoMessage(Tt, short, full), `${tag}：朗讀「${await live(page)}」`);
     const st = await store(page, FILL_STATE_KEY);
     ok(st.v === 1 && Object.keys(st.jobs).join() === 'paladin' && JSON.stringify(st.jobs.paladin) === JSON.stringify(entriesOf(full.placement)) && st.ack.paladin === sigOf(job), `${tag}：存檔只有聖騎士、格號→{no,name,locked:false}、ack 是目前簽章`);
@@ -170,7 +170,7 @@ const checkSheet = (info, { tag, job, locale, placement, lockedNos = [], gaps })
     await openSheet(page);
     s = await sheetInfo(page);
     checkSheet(s, { tag: `${tag} 填滿後`, job, locale: 'zh-TW', placement: full.placement, gaps: gapsOf(job, full.placement) });
-    ok(s.sub === `聖騎士・已填 ${full.filled}／10` && s.auto.text === '自動填滿' && !s.auto.disabled && !s.clear.disabled && s.gaps.every(g => g.kind === 'notOwned'), `${tag}：填滿後：副標「${s.sub}」、主按鈕「${s.auto.text}」仍可按、清除可按、缺口都是「還沒持有」`);
+    ok(s.sub === `聖騎士・已填 ${full.filled}／11` && s.auto.text === '自動填滿' && !s.auto.disabled && !s.clear.disabled && s.gaps.every(g => g.kind === 'notOwned'), `${tag}：填滿後：副標「${s.sub}」、主按鈕「${s.auto.text}」仍可按、清除可按、缺口都是「還沒持有」`);
     ok(s.gaps.some(g => /^還沒有放 只有「.+」能放，還沒持有$/.test(g.text)), `${tag}：整份資料只有 1 隻符合的格，點名那一隻（${s.gaps[0].text}）`);
     // 清除：關視窗、回到沒配置、存檔的格拿掉（ack 還在）、朗讀、焦點回晶片
     await page.locator('[data-jp-fill-clear]').click();

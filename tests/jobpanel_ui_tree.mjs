@@ -1,5 +1,5 @@
 // 職業面板頁・樹狀模式的整頁測試：
-//   A 九個職業的骨架：基本職 29 節點／28 連線、上級職 42／41；記憶體面板的幣數＝格子數、每顆幣放在 mN 節點上（面板編號對骨架）、顏色與數字（持有／可放）對得上資料
+//   A 九個職業的骨架：基本職 29 節點／28 連線、上級職 48／47；記憶體面板的幣數＝格子數、每顆幣放在 mN 節點上（面板編號對骨架）、顏色與數字（持有／可放）對得上資料
 //   B 選格：按下與取消、換選另一格、鍵盤（Tab 順序、Enter／空白鍵、Esc、✕）、焦點、選取框；底部名單卡的內容（隻數、條件標籤、名單、「+N」）
 //   C 底部卡的操作：點頭像開小面板、「+N」開彈窗、疊層 Esc 逐層關、焦點回原處、卡片留在畫面上
 //   D 不被蓋住：每一顆幣選取後，被選的幣與標籤都在凍結列下面、底部卡上面，底部卡在分頁列上面（390、320 日文、768、1280）
@@ -11,8 +11,8 @@ import { JOB_PANEL_TREES } from '../src/data/job-panel-trees.js';
 import { jobPanelByName } from '../src/data/job-panels.js';
 import { ALL_JOBS, JP_KEY, clickNoFocus, expectOf, jp, onTop, open, ownedMems, scan } from './jobpanel_helpers.mjs';
 
-// 骨架的節點與連線數寫死（獨立於資料檔）：基本職 29／28、上級職 42／41；其中記憶體面板節點 8／10
-const SKELETON = { base: { nodes: 29, edges: 28, memory: 8 }, advanced: { nodes: 42, edges: 41, memory: 10 } };
+// 骨架的節點與連線數寫死（獨立於資料檔）：基本職 29／28、上級職 48／47；其中記憶體面板節點 8／11
+const SKELETON = { base: { nodes: 29, edges: 28, memory: 8 }, advanced: { nodes: 48, edges: 47, memory: 11 } };
 const treeInfo = (page) => page.evaluate(() => {
     const root = document.querySelector('[data-jobpanel-tree]');
     const svg = root.querySelector('svg');
@@ -81,9 +81,9 @@ const coin = (page, no) => page.locator(`[data-jpt-coin="${no}"]`);
     // 聖騎士寫死幾個值（獨立於 listPanel）：持有／可放 3/8、4/11、1/2、1/1、0/1…
     await jp.pickJob(page, '聖騎士');
     const info = await treeInfo(page);
-    ok(info.nodes.map(n => `${n.num}${n.den}`).join(' ') === '3/8 4/11 1/2 1/1 0/1 0/1 1/1 0/1 0/1 1/1', `${tag}：聖騎士 10 顆幣的數字 ${info.nodes.map(n => `${n.num}${n.den}`).join(' ')}`);
-    ok(info.nodes.map(n => n.color).join() === '黃色,綠色,黃色,綠色,黃色,黃色,綠色,綠色,綠色,黃色', `${tag}：聖騎士 10 顆幣的顏色（黃綠相間，和列表模式一致）`);
-    ok(info.nodes.filter(n => n.off).map(n => n.no).join() === '5,6,8,9', `${tag}：持有 0 隻的格是 5、6、8、9（淡色虛線）`);
+    ok(info.nodes.map(n => `${n.num}${n.den}`).join(' ') === '3/8 4/11 1/2 1/1 0/1 0/1 1/1 0/1 0/1 1/1 0/1', `${tag}：聖騎士 11 顆幣的數字 ${info.nodes.map(n => `${n.num}${n.den}`).join(' ')}`);
+    ok(info.nodes.map(n => n.color).join() === '黃色,綠色,黃色,綠色,黃色,黃色,綠色,綠色,綠色,黃色,黃色', `${tag}：聖騎士 11 顆幣的顏色（黃綠相間，和列表模式一致）`);
+    ok(info.nodes.filter(n => n.off).map(n => n.no).join() === '5,6,8,9,11', `${tag}：持有 0 隻的格是 5、6、8、9、11（淡色虛線）`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
@@ -118,7 +118,7 @@ const coin = (page, no) => page.locator(`[data-jpt-coin="${no}"]`);
     ok(JSON.stringify(listCard.tags) === JSON.stringify(d.tags) && JSON.stringify(listCard.ids) === JSON.stringify(d.ids), `${tag}：底部卡的條件標籤與名單和列表模式的格5 相同`);
     await page.locator('[data-jp-mode="tree"]').click(); await settle(page, 150);
 
-    // 10 格逐一：卡片內容＝純邏輯
+    // 11 格逐一：卡片內容＝純邏輯
     const bad = [];
     for (const { panel, r } of exp) {
         await coin(page, panel.no).click(); await settle(page, 100);
@@ -126,8 +126,8 @@ const coin = (page, no) => page.locator(`[data-jpt-coin="${no}"]`);
         if (!x || x.no !== panel.no || x.count !== `可放 ${r.matchCount} 隻，持有 ${r.ownedCount} 隻` || JSON.stringify(x.ids) !== JSON.stringify(r.shown.map(m => m.id)) || x.more !== r.more || (r.more > 0) !== (x.seeAll !== null)) bad.push({ no: panel.no, x });
         if ((await pressed()).join() !== String(panel.no)) bad.push({ no: panel.no, pressed: await pressed() });
     }
-    ok(bad.length === 0, `${tag}：聖騎士 10 格逐一選取，底部卡的隻數、名單、「+N」都對 ${JSON.stringify(bad)}`);
-    ok((await dockInfo(page)).more === 0, `${tag}：（最後選的格10 沒有「+N」）`);
+    ok(bad.length === 0, `${tag}：聖騎士 11 格逐一選取，底部卡的隻數、名單、「+N」都對 ${JSON.stringify(bad)}`);
+    ok((await dockInfo(page)).more === 0, `${tag}：（最後選的格11 沒有「+N」）`);
     await coin(page, 2).click(); await settle(page, 100);
     d = await dockInfo(page);
     ok(d.more === 3 && d.seeAll === '看全部 11 隻' && d.ids.length === 8, `${tag}：格2 有 11 隻：一列 8 隻、「+3」、無障礙名稱「看全部 11 隻」`);
@@ -154,8 +154,8 @@ const coin = (page, no) => page.locator(`[data-jpt-coin="${no}"]`);
     await page.keyboard.press('Tab');
     ok(await jp.active(page) === 'coin:1', `${tag}：接著是格1 的幣（${await jp.active(page)}）`);
     const order = [];
-    for (let i = 0; i < 9; i++) { await page.keyboard.press('Tab'); order.push(await jp.active(page)); }
-    ok(order.join() === 'coin:2,coin:3,coin:4,coin:5,coin:6,coin:7,coin:8,coin:9,coin:10', `${tag}：Tab 順序＝編號由小到大（${order}）`);
+    for (let i = 0; i < 10; i++) { await page.keyboard.press('Tab'); order.push(await jp.active(page)); }
+    ok(order.join() === 'coin:2,coin:3,coin:4,coin:5,coin:6,coin:7,coin:8,coin:9,coin:10,coin:11', `${tag}：Tab 順序＝編號由小到大（${order}）`);
     await coin(page, 4).focus();
     await page.keyboard.press('Enter'); await settle(page, 150);
     ok((await jp.state(page)).dock === '4' && await coin(page, 4).getAttribute('aria-pressed') === 'true', `${tag}：Enter 選取格4`);
@@ -254,7 +254,7 @@ const ownedIds = () => new Set(ownedMems.map(m => m.id));
     const { page, errors } = await open({ width: 390, height: 844 }, { mode: 'tree' });
     await coin(page, 4).click(); await settle(page, 150);
     await page.locator('[data-jp-mode="list"]').click(); await settle(page, 150);
-    ok((await jp.state(page)).dock === null && await page.locator('[data-jobpanel-treebox]').count() === 0 && await page.locator('[data-jp-card]').count() === 10, `${tag}：切到列表：底部卡與樹都收起`);
+    ok((await jp.state(page)).dock === null && await page.locator('[data-jobpanel-treebox]').count() === 0 && await page.locator('[data-jp-card]').count() === 11, `${tag}：切到列表：底部卡與樹都收起`);
     await page.locator('[data-jp-mode="tree"]').click(); await settle(page, 150);
     ok((await jp.state(page)).dock === '4' && await coin(page, 4).getAttribute('aria-pressed') === 'true', `${tag}：切回樹狀：格4 仍是選取、底部卡回來（換模式保留選取）`);
     // 僅限持有

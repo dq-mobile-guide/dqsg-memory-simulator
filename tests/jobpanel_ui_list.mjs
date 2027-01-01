@@ -26,10 +26,10 @@ import { ALL_JOBS, JP_KEY, byId, clickNoFocus, costOf, expectOf, gotoJp, jp, onT
     const PAL = [
         [1, '黃色', 8, 3, ['Cost 70 以上']], [2, '綠色', 11, 4, ['Cost 70 以上']], [3, '黃色', 2, 1, ['???系', '守備力 8 以下']], [4, '綠色', 1, 1, ['???系', '最大 HP 8 以下']],
         [5, '黃色', 1, 0, ['Cost 60 以下', '攻擊力 30 以上', '惡魔系']], [6, '黃色', 1, 0, ['Cost 25～30', '鳥系']], [7, '綠色', 1, 1, ['Cost 65 以上', '回復魔力 60 以下', '元素系']],
-        [8, '綠色', 1, 0, ['Cost 60～65', '鳥系']], [9, '綠色', 1, 0, ['守備力 12 以上', '回復魔力 40 以下', '???系', 'Cost 15 以下']], [10, '黃色', 1, 1, ['守備力 12 以上', '攻擊力 40 以下', '???系', 'Cost 15 以下']]
+        [8, '綠色', 1, 0, ['Cost 60～65', '鳥系']], [9, '綠色', 1, 0, ['守備力 12 以上', '回復魔力 40 以下', '???系', 'Cost 15 以下']], [10, '黃色', 1, 1, ['守備力 12 以上', '攻擊力 40 以下', '???系', 'Cost 15 以下']], [11, '黃色', 1, 0, ['Cost 70～85', '靈巧 20 以上', '鳥系']]
     ];
     const cards = await jp.cards(page);
-    ok(cards.length === 10 && cards.map(c => c.no).join() === '1,2,3,4,5,6,7,8,9,10', `${tag}：聖騎士 10 張卡，順序是記憶體面板 1～10（${cards.map(c => c.no)}）`);
+    ok(cards.length === 11 && cards.map(c => c.no).join() === '1,2,3,4,5,6,7,8,9,10,11', `${tag}：聖騎士 11 張卡，順序是記憶體面板 1～11（${cards.map(c => c.no)}）`);
     for (const [no, color, match, own, tags] of PAL) {
         const c = cards[no - 1];
         ok(c.color === color && c.title === `記憶體面板${no}` && c.count === `可放 ${match} 隻，持有 ${own} 隻`, `${tag}：格${no} 顏色 ${color}、${match} 隻可放、${own} 隻持有（${c.color} ${c.title} ${c.count}）`);
@@ -168,7 +168,7 @@ import { ALL_JOBS, JP_KEY, byId, clickNoFocus, costOf, expectOf, gotoJp, jp, onT
             n.scrollLeft = n.scrollWidth; await new Promise(r => setTimeout(r, 200)); out.atEnd = read();
             return out;
         });
-        ok(r.scrollable === scrollable, `${tag}：${scrollable ? '10 顆放不下、可橫向捲動' : '放得下、不需要捲動'}`);
+        ok(r.scrollable === scrollable, `${tag}：${scrollable ? '11 顆放不下、可橫向捲動' : '放得下、不需要捲動'}`);
         if (r.supports) {
             ok(scrollable ? (r.at0.start === '0px' && r.at0.end === '24px' && r.atEnd.start === '24px' && r.atEnd.end === '0px') : (r.at0.start === '0px' && r.at0.end === '0px' && r.atEnd.end === '0px'), `${tag}：淡出的寬度隨捲動變化（左邊捲過才出現、右邊捲到底就消失；不可捲時兩邊都沒有）${JSON.stringify(r)}`);
         }
@@ -246,7 +246,7 @@ import { ALL_JOBS, JP_KEY, byId, clickNoFocus, costOf, expectOf, gotoJp, jp, onT
         if (info.extra !== 0) bad.push({ no: p.no, extra: info.extra });
         await closeEsc();
     }
-    ok(bad.length === 0, `${tag}：聖騎士 10 格各取第一隻：「同職業符合的格」＝matchPanel 且含自己這格、持有徽章與名單一致、沒有條件區／能力值框／頁尾 ${JSON.stringify(bad)}`);
+    ok(bad.length === 0, `${tag}：聖騎士 11 格各取第一隻：「同職業符合的格」＝matchPanel 且含自己這格、持有徽章與名單一致、沒有條件區／能力值框／頁尾 ${JSON.stringify(bad)}`);
     ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
     await page.context().close();
 }
@@ -372,7 +372,7 @@ import { ALL_JOBS, JP_KEY, byId, clickNoFocus, costOf, expectOf, gotoJp, jp, onT
     const tag = 'G 保存 390';
     const { page, errors } = await open({ width: 390, height: 844 }, { job: '賢者', mode: 'list', ownedOnly: true });
     ok(await page.locator('[data-jobpanel-page]').getAttribute('data-mode') === 'list' && await page.locator('[data-jobpanel-page]').getAttribute('data-job') === '賢者' && await jp.own(page).getAttribute('aria-pressed') === 'true', `${tag}：存好的列表、賢者、僅限持有，進頁面就是那樣`);
-    ok(await page.locator('[data-jp-card]').count() === 10 && await page.locator('[data-jp-tag]').count() === 10, `${tag}：賢者 10 張卡、10 顆標籤`);
+    ok(await page.locator('[data-jp-card]').count() === 11 && await page.locator('[data-jp-tag]').count() === 11, `${tag}：賢者 11 張卡、11 顆標籤`);
     await page.locator('[data-jp-card="1"] [data-jp-item]').first().click(); await settle(page, 150);
     const saved = JSON.stringify(await store(page, JP_KEY));
     await reload(page);

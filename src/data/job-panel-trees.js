@@ -1,10 +1,11 @@
 // === 職業面板的樹骨架：兩份（基本職五職共用、上級職四職共用） ===
 // 座標單位＝遊戲畫面拼接圖的像素（寬 1640）。節點 type：
 //   memory 記憶體面板（panel＝面板編號；圓幣顏色依職業，見 job-panels.js）、permanent 永続、big_hex 大六角、stat 能力值圓、stat_hex 能力值六角、
-//   enhance 強化、obtain_diamond／obtain_square 獲得（菱形／方形）。非 memory 的節點只畫形狀、不可點。
+//   enhance 強化、obtain_diamond／obtain_square 獲得（菱形／方形）、lottery 抽選。非 memory 的節點只畫形狀、不可點。
 // edges 是節點 id 的連線。viewBox 是畫 SVG 時建議的可視範圍（不含左右留白與頂底的空白）。
 // 基本職：每個職業的拼接圖只差整張圖的垂直位移（疊圖用，向量樹不需要），所以五職共用同一份。
 // 資料來源：遊戲內職業面板的完整截圖拼接後讀出（節點與連線都用疊圖核對過）。
+// 上級職頂端 6 格（職業 Lv58 新增，2026-12-31 截圖）接在原拼接圖上方，所以 y 是負值：不平移舊座標；size 仍是原拼接圖的尺寸。
 
 export const JOB_PANEL_TREES = {
     base: {
@@ -74,11 +75,17 @@ export const JOB_PANEL_TREES = {
         ]
     },
     advanced: {
-        // 上級職（聖騎士、賢者、遊俠、戰鬥大師共用）：42 個節點、41 條連線
-        viewBox: '205 40 1230 5160',
+        // 上級職（聖騎士、賢者、遊俠、戰鬥大師共用）：48 個節點、47 條連線
+        viewBox: '205 -850 1230 6050',
         size: [1640, 5256],
         nodes: [
+            { id: 'lot_top', type: 'lottery', x: 586, y: -761 },
+            { id: 'm11', type: 'memory', x: 354, y: -666, panel: 11 },
+            { id: 's_new', type: 'stat', x: 586, y: -430 },
+            { id: 'lot_mid', type: 'lottery', x: 819, y: -197 },
             { id: 'p_top', type: 'permanent', x: 819, y: 132 },
+            { id: 'lot_l', type: 'lottery', x: 586, y: 230 },
+            { id: 'lot_r', type: 'lottery', x: 1052, y: 230 },
             { id: 'h_big', type: 'big_hex', x: 819, y: 458 },
             { id: 'p_l', type: 'permanent', x: 587, y: 556 },
             { id: 'p_r', type: 'permanent', x: 1052, y: 556 },
@@ -122,6 +129,12 @@ export const JOB_PANEL_TREES = {
             { id: 'q_root', type: 'obtain_square', x: 819, y: 5053 }
         ],
         edges: [
+            ['m11', 's_new'],
+            ['lot_top', 's_new'],
+            ['s_new', 'lot_mid'],
+            ['lot_mid', 'p_top'],
+            ['lot_l', 'h_big'],
+            ['lot_r', 'h_big'],
             ['p_top', 'h_big'],
             ['h_big', 'c_mid'],
             ['p_l', 'c_mid'],
