@@ -131,6 +131,9 @@ const openOwned = async (page) => {
     ok(await appears(detail), `${tag}：手指按住不放就開詳細面板`);
     await f.up(); await idle(page);
     ok(await detail.count() === 1 && await qty() === 1, `${tag}：放開手指後面板還在、張數沒有多加（${await qty()}）`);
+    // 這個模擬裡放手後的 click 落在面板背景上，碰不到「長按後的 click 不算」那段；直接對格子補送一次，模擬把 click 送回原格子的瀏覽器
+    await cell.evaluate(e => e.click()); await idle(page);
+    ok(await qty() === 1, `${tag}：長按後格子就算收到 click，張數也不加（${await qty()}）`);
     await tapBackdrop(page);
     ok(await detail.count() === 0, `${tag}：點背景關閉面板`);
     await tap(page, cell);
@@ -228,6 +231,23 @@ const openOwned = async (page) => {
         ok(d.matched && d.over !== d.rest, `G：對照組（800px 桌面設定）${name}移上去會變色（${d.rest}→${d.over}）`);
         ok(p.matched && p.over === p.rest, `G：手機上${name}即使停在 :hover 也不變色（${p.rest}→${p.over}）`);
     }
+    // 上面只抽兩個元件；再掃整份樣式表，抓沒包在 @media (hover:hover) 裡的 :hover（例如手寫 CSS）。巢狀寫法的媒體查詢可能在 :hover 裡面或外面。捲軸滑塊除外：手指點不到，不會留下反白
+    const { page } = await newPage(PHONE);
+    const css = await page.evaluate(() => {
+        const bare = []; let wrapped = 0;
+        const walk = (rules, sel, media) => {
+            for (const r of rules) {
+                const s = r.selectorText ? `${sel} ${r.selectorText}`.trim() : sel;
+                const m = media || /\(hover:\s*hover\)/.test(r.media?.mediaText || '');
+                if (s.includes(':hover') && !s.includes('::-webkit-scrollbar') && r.style?.length) { if (m) wrapped++; else bare.push(s); }
+                if (r.cssRules) walk(r.cssRules, s, m);
+            }
+        };
+        for (const sheet of document.styleSheets) walk(sheet.cssRules, '', false);
+        return { wrapped, bare };
+    });
+    ok(css.wrapped > 0 && css.bare.length === 0, `G：所有 :hover 樣式都包在 @media (hover:hover) 裡（包了 ${css.wrapped} 條；沒包 ${css.bare.slice(0, 3).join('｜')}）`);
+    await page.context().close();
 }
 
 // ======================== H. 320／390 不橫向捲動（中、日） ========================
