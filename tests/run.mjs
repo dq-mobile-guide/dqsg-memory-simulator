@@ -55,7 +55,8 @@ const SUITES = {
     'owned_ui_limit': { areas: ['owned'], browser: true },
     'sheet_stack': { areas: ['compose', 'owned', 'settings'], browser: true },
     'a11y': { areas: ['a11y'], browser: true },
-    'pwa': { areas: ['pwa'], browser: true }
+    'pwa': { areas: ['pwa'], browser: true },
+    'mobile': { areas: ['compose', 'owned', 'jobpanel', 'pwa', 'a11y'], browser: true }
 };
 const AREAS = [...new Set(Object.values(SUITES).flatMap(s => s.areas))];
 

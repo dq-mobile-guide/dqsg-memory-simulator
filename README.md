@@ -15,7 +15,7 @@
 npm install            # 第一次：安裝 esbuild、tailwindcss、playwright 等
 npm run build          # src/ → index.html、sw.js、manifest.webmanifest
 npm run dev            # 未壓縮 + 監看 src/，改完重新整理瀏覽器即可
-npm test               # 完整測試：31 個套件、3 批同時跑，約 7 分鐘（需要 Playwright 的 Chromium，見下方「測試」）
+npm test               # 完整測試：32 個套件、3 批同時跑，約 7 分鐘（需要 Playwright 的 Chromium，見下方「測試」）
 ```
 
 | 指令 | 說明 |
@@ -188,6 +188,7 @@ tests/                  測試（見下）
 | `sheet_stack.mjs` | 對話框外框（`sheet.jsx`）疊層：用 esbuild 把真正的 Sheet 打包成小測試頁（A→B→C 三層，並列與巢狀兩種擺法）：Esc 一次只關最上層、Tab 只在最上層循環（焦點途中也不閃到別層）、展開中的下拉選單吃掉 Esc、點背景只關最上層、剛開啟 0.4 秒內忽略點背景、捲動鎖最後一層關閉才還原成原本的值、每層關閉後焦點回自己的按鈕、下層先被關掉或整疊一起卸載時不鎖死捲動也不丟焦點 |
 | `a11y.mjs` | axe-core 無障礙掃描（含色彩對比），多種寬度與語言 |
 | `pwa.mjs` | 圖示／manifest 靜態檢查；本機伺服器＋真的 Service Worker：離線重新整理、網路優先、更新清舊快取 |
+| `mobile.mjs` | 手機專屬（不論 `DQSG_MOBILE` 有沒有開都用手機設定），用真的觸控（tap、按住、滑動）：條件抽屜開關、凍結列膠囊彈窗、持有頁點擊／長按／滑動、職業面板選格與點外面收起、iPhone 安裝步驟面板、手機不套用 hover 樣式（800px 桌面設定當對照）、320／390px 中日文不橫向捲動。模擬不到螢幕鍵盤、網址列伸縮、安全區域與 Safari 引擎差異 |
 
 `harness.mjs` 是瀏覽器測試共用的載入工具（預設封鎖 Service Worker，避免和攔截請求互相干擾；也預設移除 `Navigator.prototype.install`，因為新版 Chromium〔這個環境的 158〕在 https 頁面自帶 Web Install API，會讓安裝提示永遠出現，要測有安裝 API 的情境由測試自己的 `initScript` 補上，見 `install.mjs`）；`conditions.mjs` 的 `toggleConditions(page)` 開／關手機版的條件抽屜（凍結列的「條件」鈕；桌面的條件面板固定在左欄，不需要）；`load.mjs` 讓邏輯測試直接 import `src/logic/`；`owned_helpers.mjs` 是四支 `owned_ui_*` 共用的工具。除錯時截圖會存到 `tests/shots/`（不進版控）。
 
