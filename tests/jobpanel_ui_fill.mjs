@@ -216,7 +216,7 @@ const checkSheet = (info, { tag, job, locale, placement, lockedNos = [], gaps })
         checkSheet(s, { tag, job, locale, placement: full.placement, gaps });
         if (locale === 'zh-TW') ok(s.title === '記憶體面板配置' && s.rows.every(r => r.text.endsWith('自動')) && s.gaps.every(g => g.text.startsWith('還沒有放 ')), `${tag}：繁中標題／標籤「自動」／缺口標題「還沒有放」`);
         else ok(s.title === 'メモリパネルの配置' && s.rows.every(r => r.text.endsWith('自動')) && s.gaps.every(g => g.text.startsWith('未配置 ')) && s.auto.text === '自動配置' && s.clear.text === 'クリア', `${tag}：日文標題／標籤「自動」／缺口標題「未配置」／「自動配置」「クリア」`);
-        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}：沒有橫向捲動`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${tag}：沒有橫向捲動`);
         ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
         await page.context().close();
     }
@@ -525,7 +525,7 @@ for (const [vw, vh, locale] of [[390, 844, 'zh-TW'], [320, 640, 'ja-JP']]) {
     const run = async (tag, opts, fn) => {
         const { page, errors } = await openFill({ width: vw, height: vh }, { locale, job, ...opts });
         await fn(await noticeInfo(page), page);
-        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}：沒有橫向捲動`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${tag}：沒有橫向捲動`);
         ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`);
         await page.context().close();
     };
@@ -694,7 +694,7 @@ const afterAction = (Tt, short, st, q, m, k) => {
         const f = await footerInfo(page); const want = wantFooter(Tt, short, sc.q, sc.k);
         ok(f && f.kind === sc.k.kind && f.status === want.status && f.note === want.note && JSON.stringify(f.buttons.map(b => [b.act, b.text, b.disabled])) === JSON.stringify(want.buttons) && f.buttons.every(b => b.h >= 43.5),
             `${tag}：頁尾「${f && f.kind}」「${f && f.status}」按鈕 ${f && f.buttons.map(b => b.text).join('／')}`);
-        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) && await page.locator('[data-jp-detail-section="also"]').count() === 1, `${tag}：沒有橫向捲動、仍有「這隻符合的記憶體面板」區塊`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1) && await page.locator('[data-jp-detail-section="also"]').count() === 1, `${tag}：沒有橫向捲動、仍有「這隻符合的記憶體面板」區塊`);
         if (locale !== 'zh-TW' && v !== 'swap-manual') { ok(errors.length === 0, `${tag}：頁面錯誤 ${errors.join('|')}`); await page.context().close(); continue; }
         if (v === 'empty') {
             await page.keyboard.press('Escape');

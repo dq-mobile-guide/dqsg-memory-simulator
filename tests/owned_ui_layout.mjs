@@ -147,7 +147,7 @@ for (const [vw, vh] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
         const title = document.querySelector('header h1').getBoundingClientRect();
         const first = document.querySelector('[data-tab-bar] [data-nav]').getBoundingClientRect();
         const main = document.querySelector('[data-owned-page]').getBoundingClientRect();
-        return { hl: h.left, hr: h.right, tl: title.left, tt: title.top, fl: first.left, ml: main.left, mr: main.right, w: window.innerWidth };
+        return { hl: h.left, hr: h.right, tl: title.left, tt: title.top, fl: first.left, ml: main.left, mr: main.right, w: document.documentElement.clientWidth };
     });
     ok(geo.hl <= 0.5 && geo.hr >= vw - 0.5, `${tag}：標題列背景仍然滿版（${geo.hl}～${geo.hr}）`);
     ok(geo.tl >= 47 && geo.tt >= 44, `${tag}：標題文字避開瀏海（左 ${Math.round(geo.tl)}、上 ${Math.round(geo.tt)}）`);
@@ -191,7 +191,7 @@ for (const [locale, vw, fontPx] of HEADER_CASES) {
                 const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
                 const header = document.querySelector('[data-app-header]');
                 const tabs = [...document.querySelectorAll('[data-header-tabs] [data-nav]')].map(R);
-                return { header: R(header), tabs, lang: R(header.querySelector('select').parentElement), title: R(header.querySelector('h1')), docOver: document.documentElement.scrollWidth - window.innerWidth };
+                return { header: R(header), tabs, lang: R(header.querySelector('select').parentElement), title: R(header.querySelector('h1')), docOver: document.documentElement.scrollWidth - document.documentElement.clientWidth };
             });
             const where = `${tag} ${route}`;
             ok(g.tabs.length === 4, `${where}：標題列有 4 個分頁`);

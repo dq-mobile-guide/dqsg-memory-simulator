@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright';
+import { deviceOptions } from './device.mjs';
 import { idle, trackTimers } from './idle.mjs';
 import { L, appendRows, realMemories } from './load.mjs';
 import { clickJob, switchJob } from './job.mjs';
@@ -20,7 +21,7 @@ const SHOTS = ROOT + 'tests/shots/';
 const browser = await chromium.launch();
 const newPage = async (viewport, extra = {}, csvText = csv) => {
     const { job: _job, ...ctxExtra } = extra;
-    const ctx = await browser.newContext({ viewport, locale: 'zh-TW', deviceScaleFactor: 1, serviceWorkers: 'block', ...ctxExtra });
+    const ctx = await browser.newContext({ viewport, locale: 'zh-TW', deviceScaleFactor: 1, serviceWorkers: 'block', ...deviceOptions(viewport), ...ctxExtra });
     await ctx.addInitScript(trackTimers);
     const page = await ctx.newPage();
     const errors = [];
@@ -262,7 +263,7 @@ for (const width of [390, 360]) {
     // 4 個按鈕都在容器內、頁面沒有橫向捲動
     const gb = await typeGroup.boundingBox();
     for (let i = 0; i < 4; i++) { const b = await typeBtns.nth(i).boundingBox(); ok(b.x >= gb.x - 1 && b.x + b.width <= gb.x + gb.width + 1 && b.height < 60, `${width}：型態按鈕 ${i} 版面 ${JSON.stringify(b)}`); }
-    ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}：不應有橫向捲動`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${width}：不應有橫向捲動`);
 
     await typeBtns.nth(3).click(); // 吐息
     ok(await typeBtns.nth(3).getAttribute('aria-pressed') === 'true', '吐息被選取');

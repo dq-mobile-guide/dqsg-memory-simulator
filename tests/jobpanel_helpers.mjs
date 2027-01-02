@@ -55,7 +55,7 @@ export const jp = {
         return a.id || a.tagName;
     }),
     state: (page) => page.evaluate(() => ({ detail: !!document.querySelector('[data-jobpanel-detail]'), all: !!document.querySelector('[data-jobpanel-all]'), dock: document.querySelector('[data-jobpanel-dock]') ? document.querySelector('[data-jobpanel-dock]').dataset.jobpanelDock : null, lock: document.body.style.overflow, y: Math.round(scrollY) })),
-    overflowOk: (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+    overflowOk: (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)
 };
 // Safari 點按鈕不會讓按鈕取得焦點；程式觸發的 click 也一樣不聚焦。用它模擬：先把焦點移開，再點。頁面要自己先把焦點放到被點的元件，
 // Sheet 關閉時才有地方可回（見 job-panel-page.jsx 的 openDetail／openAll）。

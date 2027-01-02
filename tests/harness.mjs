@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { L } from './load.mjs';
 import { trackTimers } from './idle.mjs';
+import { deviceOptions } from './device.mjs';
 export { idle } from './idle.mjs';
 
 export const ROOT = new URL('..', import.meta.url).pathname;
@@ -18,7 +19,7 @@ export const browser = await chromium.launch();
 
 export const newPage = async (viewport, { icons = 'all', locale = 'zh-TW', dpr = 1, csvText = csv, initScript = null } = {}) => {
     // Service Worker 會和 page.route 搶請求，一般測試一律封鎖；離線／快取行為由 tests/pwa.mjs 專門測
-    const ctx = await browser.newContext({ viewport, locale, deviceScaleFactor: dpr, serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport, locale, deviceScaleFactor: dpr, serviceWorkers: 'block', ...deviceOptions(viewport) });
     await ctx.addInitScript(trackTimers);
     // 新版 Chromium（這個環境的 158）在安全環境（https 頁面）本身就有 Navigator.prototype.install（Web Install API），
     // 而安裝提示的預設情境是「瀏覽器沒有任何安裝功能」，所以先移掉；要測有安裝 API 的情境，由測試自己的 initScript 補上（見 tests/install.mjs）
@@ -49,7 +50,7 @@ export const newPage = async (viewport, { icons = 'all', locale = 'zh-TW', dpr =
 
 export { clickJob, jobPressed } from './job.mjs';
 
-export const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+export { noOverflow } from './device.mjs';
 export const slotsOf = (job) => L.JOB_CATEGORIES.flatMap(c => c.jobs).find(j => j.name === job).slots;
 export { L };
 

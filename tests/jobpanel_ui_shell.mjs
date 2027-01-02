@@ -225,7 +225,7 @@ for (const vw of [320, 340, 390, 768, 1280]) {
         const { page, errors } = await newPage({ width: vw, height: 800 }, { locale, initScript: seed(answered) + `;localStorage.setItem(${JSON.stringify(JP_KEY)}, ${JSON.stringify(state)});` });
         await gotoJp(page);
         const b = await boxes(page, ['[data-jp-job-chip]', '[data-jp-owned]', '[data-jp-mode="tree"]', '[data-jp-mode="list"]', '[data-jobpanel-bar]']);
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         ok(over <= 0, `${tag}：沒有橫向捲動（${over}px）`);
         ok(b.slice(0, 4).every(r => r.l >= 0 && r.r <= vw), `${tag}：四個控制項都在畫面內`);
         const items = b.slice(0, 4);
@@ -265,7 +265,7 @@ for (const [vw, locale, ownedOnly] of [[390, 'zh-TW', true], [390, 'ja-JP', true
             inBar: bar.querySelectorAll('[data-jp-fill-chip],[data-jp-fillrow-auto]').length, rowBeforeLegend: !!(row.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING),
             chipText: chip.innerText.replace(/\s+/g, ''), chipAcc: chip.getAttribute('aria-label'), autoText: auto.innerText.replace(/\s+/g, ''), autoDisabled: auto.getAttribute('aria-disabled'), autoAcc: auto.getAttribute('aria-label'), gain: (auto.querySelector('[data-jp-fillrow-gain]') || {}).textContent || '',
             rc: r(chip), ra: r(auto), box: r(box), row: r(row), legend: r(legend), job: r(bar.querySelector('[data-jp-job-chip]')), mode: r(bar.querySelector('[data-jp-mode="list"]')),
-            over: document.documentElement.scrollWidth - window.innerWidth
+            over: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
     });
     ok(f.inBar === 0, `${tag}：凍結列裡沒有「已填」晶片與自動填滿鈕`);
@@ -294,7 +294,7 @@ for (const [vw, locale, ownedOnly] of [[390, 'zh-TW', true], [390, 'ja-JP', true
         ok(await top.count() === 0, `${tag}：在頂端時沒有回頂端鈕`);
         await scrollTo(1500);
         ok(await top.count() === 1, `${tag}：捲到控制列後面，出現回頂端鈕`);
-        const t1 = await top.evaluate((e) => { const r = e.getBoundingClientRect(); return { b: r.bottom, r: r.right, w: r.width, label: e.getAttribute('aria-label'), title: e.getAttribute('title'), text: e.textContent.trim(), vh: window.innerHeight, vw: window.innerWidth }; });
+        const t1 = await top.evaluate((e) => { const r = e.getBoundingClientRect(); return { b: r.bottom, r: r.right, w: r.width, label: e.getAttribute('aria-label'), title: e.getAttribute('title'), text: e.textContent.trim(), vh: window.innerHeight, vw: document.documentElement.clientWidth }; });
         ok(t1.label === (ja ? 'ページの先頭へ' : '回到頂端') && t1.title === t1.label && t1.text === '', `${tag}：名稱在 aria-label 與 title、沒有可見文字（${t1.label}）`);
         ok(t1.r <= t1.vw - 8 && t1.b <= t1.vh - 8 && t1.w >= 36, `${tag}：在畫面右下、不貼邊、夠大（${Math.round(t1.r)}／${Math.round(t1.b)}）`);
         await top.focus(); // 鍵盤使用者停在鈕上，用 Home／PageUp 捲回上面

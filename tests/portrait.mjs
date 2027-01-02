@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright';
+import { deviceOptions, noOverflow } from './device.mjs';
 import { idle, trackTimers } from './idle.mjs';
 import { L, appendRows, realMemories } from './load.mjs';
 
@@ -46,7 +47,7 @@ import { toggleConditions } from './conditions.mjs';
 const browser = await chromium.launch();
 // 預設顯示方式是簡潔模式；這份測試主要檢查展開卡片，所以預設切到「只展開前 3 組」（mode: 'compact' 則維持預設）
 const newPage = async (viewport, { icons = 'all', missing = [], locale = 'zh-TW', dpr = 1, csvText = csv, mode = 'top3', job = '戰士' } = {}) => {
-    const ctx = await browser.newContext({ viewport, locale, deviceScaleFactor: dpr, serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport, locale, deviceScaleFactor: dpr, serviceWorkers: 'block', ...deviceOptions(viewport) });
     await ctx.addInitScript(trackTimers);
     const page = await ctx.newPage();
     const errors = [];
@@ -80,7 +81,6 @@ const newPage = async (viewport, { icons = 'all', missing = [], locale = 'zh-TW'
 };
 
 const slotsOf = (job) => L.JOB_CATEGORIES.flatMap(c => c.jobs).find(j => j.name === job).slots;
-const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 // 檢查一張展開卡片的配置圖
 const checkStrip = async (page, strip, slotCount, label, vw) => {

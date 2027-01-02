@@ -2,6 +2,7 @@
 // 橫向捲動（snap、peek、鍵盤 Tab 自動捲進畫面）、點擊回呼（不改持有張數）、「+N」圓盤放得下三位數、中日文、深色、無障礙（axe）。
 // 單獨測元件：用 esbuild 把真正的 src/ui/job-panel-row.jsx 打包成小測試頁，資料用 tests/fixture.csv 與真實的格子條件；
 // CSS 取自建置後的 index.html（Tailwind 只編進原始碼用到的類別，元件的類別都在裡面）。
+import { deviceOptions } from './device.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
@@ -83,7 +84,7 @@ const CASES = [
 ];
 
 const openPage = async ({ width, lang = 'zh-TW', dark = false }) => {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: lang, colorScheme: dark ? 'dark' : 'light', serviceWorkers: 'block', deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...deviceOptions({ width }), locale: lang, colorScheme: dark ? 'dark' : 'light', serviceWorkers: 'block', deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -196,7 +197,7 @@ await run({ width: 390 }, async ({ page }) => {
     // ---- 橫向捲動：原生捲動、snap、peek
     ok(bf.overflowX === 'auto' && /x/.test(bf.snap) && /mandatory/.test(bf.snap) && bf.overscrollX === 'contain', `${tag}：overflow-x auto、scroll-snap x mandatory、overscroll-behavior-x contain（${bf.overflowX} / ${bf.snap} / ${bf.overscrollX}）`);
     ok(bf.scrollW > bf.clientW, `${tag}：31 隻的列可以左右捲（${bf.scrollW} > ${bf.clientW}）`);
-    ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${tag}：頁面沒有橫向捲動（只有列在捲）`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${tag}：頁面沒有橫向捲動（只有列在捲）`);
     const peek = await page.evaluate(() => { const ul = document.querySelector('[data-case="big"] [data-jp-row]'), c = ul.getBoundingClientRect(); const its = Array.from(ul.children).map(li => li.getBoundingClientRect()); return its.some(r => r.left < c.right - 4 && r.right > c.right + 8); });
     ok(peek, `${tag}：右緣有一顆被切一半（看得出可以滑）`);
     const small = await page.evaluate(() => { const ul = document.querySelector('[data-case="mix8"] [data-jp-row]'); return { s: ul.scrollWidth, c: ul.clientWidth }; });
@@ -261,7 +262,7 @@ for (const width of [320, 1280]) {
     await run({ width }, async ({ page }) => {
         const tag = `${width} zh`;
         const bf = await rowFacts(page, 'big'), mix = await itemsOf(page, 'mix8');
-        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${tag}：頁面沒有橫向捲動`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${tag}：頁面沒有橫向捲動`);
         ok(mix.every(i => i.w === 80) && bf.seeW === 72, `${tag}：頭像寬 80px、「+N」圓盤 72px（不隨螢幕縮放）`);
         const peek = await page.evaluate(() => { const ul = document.querySelector('[data-case="big"] [data-jp-row]'), c = ul.getBoundingClientRect(); return Array.from(ul.children).some(li => { const r = li.getBoundingClientRect(); return r.left < c.right - 4 && r.right > c.right + 8; }); });
         ok(peek, `${tag}：右緣有一顆被切一半`);

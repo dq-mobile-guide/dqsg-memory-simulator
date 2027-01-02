@@ -298,7 +298,7 @@ for (const [vw, vh, locale] of [[320, 640, 'zh-TW'], [320, 640, 'ja-JP'], [390, 
             const btns = [...document.querySelectorAll('[data-jpt-coin]')].map(b => b.getBoundingClientRect());
             // 幣內數字放得進圓幣：文字外框的寬度要小於圓內徑
             const fit = [...document.querySelectorAll('[data-jpt-node]')].map(g => { const circle = g.querySelector('.jpt-coin-on, .jpt-coin-off'); const r = parseFloat(circle.getAttribute('r')) - parseFloat(circle.getAttribute('stroke-width')) / 2; const b = g.querySelector('.jpt-num').getBBox(); return { w: b.width, r2: r * 2 }; });
-            return { overflow: document.documentElement.scrollWidth > innerWidth + 1, boxL: box.left, boxR: box.right, svgW: svg.width, iw: innerWidth, btnMin: Math.min(...btns.map(b => Math.min(b.width, b.height))), fitBad: fit.filter(f => f.w > f.r2 * 0.95).length, legendW: document.querySelector('[data-jpt-legend]').getBoundingClientRect().width };
+            return { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, boxL: box.left, boxR: box.right, svgW: svg.width, iw: document.documentElement.clientWidth, btnMin: Math.min(...btns.map(b => Math.min(b.width, b.height))), fitBad: fit.filter(f => f.w > f.r2 * 0.95).length, legendW: document.querySelector('[data-jpt-legend]').getBoundingClientRect().width };
         });
         ok(!m.overflow && m.boxL >= 0 && m.boxR <= m.iw + 0.5, `${tag} ${job}：不橫向捲動、樹的框在畫面內（${JSON.stringify({ o: m.overflow, l: m.boxL, r: m.boxR })}）`);
         ok(m.btnMin >= 44, `${tag} ${job}：幣的點擊區最小邊 ${Math.round(m.btnMin)}px（≥ 44）`);
@@ -377,7 +377,7 @@ const blankPoint = (page) => page.evaluate(() => {
     const bar = document.querySelector('[data-jobpanel-bar]').getBoundingClientRect().bottom;
     const dock = document.querySelector('[data-jobpanel-dock]').getBoundingClientRect().top;
     for (let y = Math.ceil(bar) + 8; y < dock - 8; y += 10) {
-        for (let x = 12; x < innerWidth - 12; x += 10) {
+        for (let x = 12; x < document.documentElement.clientWidth - 12; x += 10) {
             const el = document.elementFromPoint(x, y);
             if (el && !el.closest(keep) && !el.closest('[data-jobpanel-dock], [data-jobpanel-bar], nav, [data-jp-top], #jobpanel-job-pop, [aria-modal="true"]')) return { x, y, tag: el.tagName };
         }

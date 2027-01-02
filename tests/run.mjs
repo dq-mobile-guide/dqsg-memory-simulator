@@ -8,6 +8,7 @@
 //   node tests/run.mjs --no-retry    失敗不重跑　--verbose 失敗時印出整份輸出
 //   node tests/run.mjs --status      不跑測試，只列出每個套件在「目前內容」下是否已通過（可加 --area／--only 限定範圍）
 //   node tests/run.mjs --skip-passed 略過在相同內容下已通過的套件（被中斷後補跑用；結果記在 results.json，每個套件跑完就寫）
+//   DQSG_MOBILE=1 npm test           寬度小於 768 的頁面改用手機設定（見 device.mjs）
 //
 // 新增測試套件時，把它登記在下面的 SUITES（名稱 = tests/ 裡的檔名，不含 .mjs；areas = 屬於哪些區域）。
 import { spawn } from 'node:child_process';
@@ -67,6 +68,7 @@ const walk = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes:
 const digest = (parts) => { const h = crypto.createHash('sha256'); for (const p of parts) { h.update(p); h.update('\0'); } return h.digest('hex').slice(0, 16); };
 let baseHashMemo;
 const baseHash = () => (baseHashMemo ??= digest([
+    ...(process.env.DQSG_MOBILE === '1' ? ['DQSG_MOBILE'] : []),   // 手機模式的結果不能算成一般模式已通過
     ...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'memory-icons')), ...walk(path.join(ROOT, 'app-icons')),
     ...['index.html', 'sw.js', 'manifest.webmanifest', 'og-image.jpg', 'build.mjs', 'package.json'].map(f => path.join(ROOT, f)),
     path.join(DIR, 'fixture.csv'), path.join(DIR, 'real.csv'),
@@ -206,7 +208,7 @@ if (flaky.length) console.log(`\n⚠ 不穩定（平行時失敗、單獨重跑�
 console.log(`\n${bad.length ? `失敗：${bad.length}/${total} 個套件（${bad.map(r => r.name).join(', ')}）` : `全部通過：${total} 個套件`}；通過 ${asserts.toLocaleString()} 個斷言；實際 ${wall.toFixed(0)} 秒（各套件加總 ${sum.toFixed(0)} 秒，${workers} 批）`);
 
 // 更新各套件的預估耗時（供下次排班用）。只在有明顯變動（>15%）或新套件時才寫檔，避免每次都改到版本控制的檔案。
-if (!flag('--no-save')) {
+if (!flag('--no-save') && process.env.DQSG_MOBILE !== '1') {
     let changed = false;
     const next = { ...timings };
     for (const r of results.filter(x => x.good && !x.flaky)) {

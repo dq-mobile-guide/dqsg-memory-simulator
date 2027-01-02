@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { deviceOptions } from './device.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 let pass = 0, fail = 0;
@@ -107,7 +108,8 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'zh-TW', serviceWorkers: 'allow' });
+const viewport = { width: 390, height: 844 };
+const ctx = await browser.newContext({ viewport, locale: 'zh-TW', serviceWorkers: 'allow', ...deviceOptions(viewport) });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

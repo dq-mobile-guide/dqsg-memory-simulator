@@ -420,7 +420,7 @@ for (const [vw, vh] of [[390, 844], [320, 640]]) {
     await page.locator('[data-jp-tag="6"]').click();
     await page.locator('[data-jp-card="6"] [data-jp-item]').first().click(); await settle(page, 150);
     ok(await page.locator('[data-jp-detail-cond], #jobpanel-detail-conds, [data-jp-detail-actual]').count() === 0 && await page.locator('[data-jp-detail-section="also"] h3').innerText() === 'この職業で該当するメモリパネル' && (await page.locator('[data-jp-detail-owned]').innerText()).includes('未所持'), `${tag}：小面板：条件欄なし・見出し「同じ職業で入るメモリパネル」・未所持`);
-    ok(await jp.overflowOk(page) && await page.evaluate(() => { const d = document.querySelector('[data-jobpanel-detail]').getBoundingClientRect(); return d.left >= -1 && d.right <= innerWidth + 1; }), `${tag}：小面板がはみ出さない`);
+    ok(await jp.overflowOk(page) && await page.evaluate(() => { const d = document.querySelector('[data-jobpanel-detail]').getBoundingClientRect(); return d.left >= -1 && d.right <= document.documentElement.clientWidth + 1; }), `${tag}：小面板がはみ出さない`);
     await page.keyboard.press('Escape'); await settle(page, 120);
     // 彈窗（戰士格1）
     await jp.pickJob(page, '戰士');
@@ -457,9 +457,9 @@ for (const [vw, vh, locale] of [[320, 640, 'zh-TW'], [320, 640, 'ja-JP'], [390, 
         const m = await page.evaluate(() => {
             const cards = [...document.querySelectorAll('[data-jp-card]')].map(c => c.getBoundingClientRect());
             const rows = [...document.querySelectorAll('[data-jp-row]')];
-            return { overflow: document.documentElement.scrollWidth > innerWidth + 1, maxW: Math.max(...cards.map(c => c.width)), minL: Math.min(...cards.map(c => c.left)), maxR: Math.max(...cards.map(c => c.right)),
+            return { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, maxW: Math.max(...cards.map(c => c.width)), minL: Math.min(...cards.map(c => c.left)), maxR: Math.max(...cards.map(c => c.right)),
                 overlap: cards.some((c, i) => i > 0 && c.top < cards[i - 1].bottom - 0.5), cellMin: Math.min(...[...document.querySelectorAll('[data-jp-item]')].map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))),
-                rowScroll: rows.some(r => r.scrollWidth > r.clientWidth + 1), iw: innerWidth };
+                rowScroll: rows.some(r => r.scrollWidth > r.clientWidth + 1), iw: document.documentElement.clientWidth };
         });
         ok(!m.overflow && m.minL >= 0 && m.maxR <= m.iw + 0.5 && !m.overlap, `${tag} ${job}：不橫向捲動、卡片在畫面內、不重疊（${JSON.stringify(m)}）`);
         ok(m.maxW <= 672 + 1 && m.cellMin >= 44, `${tag} ${job}：卡片寬度 ≤ 672、頭像按鈕 ≥ 44px（${Math.round(m.maxW)}／${Math.round(m.cellMin)}）`);
